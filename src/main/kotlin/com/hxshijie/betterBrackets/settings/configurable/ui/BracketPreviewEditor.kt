@@ -132,7 +132,7 @@ open class BracketPreviewEditor(
     }
 
     private fun findInitialCaretOffset(code: String): Int {
-        val markers = listOf("System.out", "grid[0][0]", "const config", "return items", "transform:", "<span>Better Brackets</span>", "{{ user.profile.name }}", "environment:", "\"parameters\": {")
+        val markers = listOf("System.out", "(matrix).forEach", "grid[0][0]", "len(items)", "<span>Better Brackets</span>", "return items", "transform:", "{{ user.profile.name }}", "environment:", "\"parameters\": {")
         for (marker in markers) {
             val idx = code.indexOf(marker)
             if (idx >= 0) return idx
@@ -193,6 +193,20 @@ open class BracketPreviewEditor(
                             }
                         }
                     };
+                """.trimIndent()
+            ),
+            "PYTHON" to LanguagePreviewDefinition(
+                extension = "py",
+                code = """
+                    class DataProcessor:
+                        def transform(self, items: dict[str, list[tuple[int, int]]]) -> list[str]:
+                            config = {"meta": {"scale": 2, "tags": ["fast", "v2"]}}
+                            if ((len(items) > 0) and (config["meta"]["scale"] > 1)):
+                                return [
+                                    f"{k}: {sum((x * (y + 1)) for x, y in pairs)}"
+                                    for k, pairs in items.items()
+                                ]
+                            return []
                 """.trimIndent()
             ),
             "HTML" to LanguagePreviewDefinition(

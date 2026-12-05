@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+## 0.3.0
+### Added
+- **Python 语言深度支持 (Python Language Support)**
+  - 支持圆括号 `( )`、方括号 `[ ]` 与花括号 `{ }` 根据嵌套深度自适应循环着色，覆盖函数调用、列表/字典字面量、推导式与集合等语法结构。
+  - 基于 JetBrains 原生 AST / PSI 语法深度解析，精准识别代码结构，避免对字符串字面量（含 f-string 文本部分）与注释的误匹配。
+  - **自适应垂直缩进引导线 (Indent Guide)**：根据 Python 代码块（函数、类、条件与循环等）缩进层级自适应渲染垂直缩进引导线。
+  - **当前作用域动态高亮 (Scope Highlighting)**：随光标位置实时定位并高亮当前所在 Python 代码块或括号作用域的起止边界。
+  - **全独立调色板与实时预览**：设置面板提供 Python 专属总开关、括号类型细分开关、独立调色板配置及内嵌实时 Python 代码预览。
+
 ## 0.2.1
 ### Fixed
 - **语言总开关即时刷新生效 (Language Master Switch Live Refresh)**

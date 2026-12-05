@@ -21,6 +21,7 @@ class BetterBracketsState : PersistentStateComponent<BetterBracketsState> {
     var isJavaEnabled: Boolean = true
     var isKotlinEnabled: Boolean = true
     var isCppEnabled: Boolean = true
+    var isPythonEnabled: Boolean = true
     var isHtmlEnabled: Boolean = true
     var isJsEnabled: Boolean = true
     var isCssEnabled: Boolean = true
@@ -51,6 +52,13 @@ class BetterBracketsState : PersistentStateComponent<BetterBracketsState> {
     var isCppAngleEnabled: Boolean = true
     var isCppIndentGuideEnabled: Boolean = true
     var isCppScopeEnabled: Boolean = true
+
+    // Python 子功能开关
+    var isPythonRoundEnabled: Boolean = true
+    var isPythonSquareEnabled: Boolean = true
+    var isPythonCurlyEnabled: Boolean = true
+    var isPythonIndentGuideEnabled: Boolean = true
+    var isPythonScopeEnabled: Boolean = true
 
     // HTML 子功能开关
     var isHtmlTagTextEnabled: Boolean = true
@@ -105,6 +113,10 @@ class BetterBracketsState : PersistentStateComponent<BetterBracketsState> {
     var cppCurlyColors: MutableList<String> = defaultPalette()
     var cppAngleColors: MutableList<String> = defaultPalette()
 
+    var pythonRoundColors: MutableList<String> = defaultPalette()
+    var pythonSquareColors: MutableList<String> = defaultPalette()
+    var pythonCurlyColors: MutableList<String> = defaultPalette()
+
     var htmlTagColors: MutableList<String> = defaultPalette()
 
     var jsRoundColors: MutableList<String> = defaultPalette()
@@ -153,6 +165,10 @@ class BetterBracketsState : PersistentStateComponent<BetterBracketsState> {
         this.cppSquareColors = other.cppSquareColors.toMutableList()
         this.cppCurlyColors = other.cppCurlyColors.toMutableList()
         this.cppAngleColors = other.cppAngleColors.toMutableList()
+
+        this.pythonRoundColors = other.pythonRoundColors.toMutableList()
+        this.pythonSquareColors = other.pythonSquareColors.toMutableList()
+        this.pythonCurlyColors = other.pythonCurlyColors.toMutableList()
 
         this.htmlTagColors = other.htmlTagColors.toMutableList()
 

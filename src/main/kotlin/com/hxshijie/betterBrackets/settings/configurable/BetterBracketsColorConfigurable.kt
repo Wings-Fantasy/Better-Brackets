@@ -106,6 +106,22 @@ class BetterBracketsColorConfigurable : Configurable {
             },
 
             LanguageConfigItem(
+                id = "PYTHON",
+                displayName = "Python"
+            ) { state, onChanged ->
+                panel {
+                    group(BetterBracketsBundle.message("settings.color.group.color-palette")) {
+                        paletteHint(BetterBracketsBundle.message("settings.color.global.tip"))
+                        panel {
+                            paletteRow(BetterBracketsBundle.message("settings.color.global.round"), state::pythonRoundColors, onChanged)
+                            paletteRow(BetterBracketsBundle.message("settings.color.global.square"), state::pythonSquareColors, onChanged)
+                            paletteRow(BetterBracketsBundle.message("settings.color.global.curly"), state::pythonCurlyColors, onChanged)
+                        }
+                    }.topGap(TopGap.NONE)
+                }
+            },
+
+            LanguageConfigItem(
                 id = "HTML",
                 displayName = "XML / HTML"
             ) { state, onChanged ->
@@ -431,6 +447,9 @@ class BetterBracketsColorConfigurable : Configurable {
                 "cppSquareColors" -> targetState.cppSquareColors = workingColors.toMutableList()
                 "cppCurlyColors" -> targetState.cppCurlyColors = workingColors.toMutableList()
                 "cppAngleColors" -> targetState.cppAngleColors = workingColors.toMutableList()
+                "pythonRoundColors" -> targetState.pythonRoundColors = workingColors.toMutableList()
+                "pythonSquareColors" -> targetState.pythonSquareColors = workingColors.toMutableList()
+                "pythonCurlyColors" -> targetState.pythonCurlyColors = workingColors.toMutableList()
                 "htmlTagColors" -> targetState.htmlTagColors = workingColors.toMutableList()
                 "jsRoundColors" -> targetState.jsRoundColors = workingColors.toMutableList()
                 "jsSquareColors" -> targetState.jsSquareColors = workingColors.toMutableList()

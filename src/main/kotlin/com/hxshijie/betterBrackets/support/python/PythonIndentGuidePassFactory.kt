@@ -1,0 +1,36 @@
+package com.hxshijie.betterBrackets.support.python
+
+import com.hxshijie.betterBrackets.core.BetterBracketsFileUtil
+import com.intellij.codeHighlighting.*
+import com.intellij.openapi.editor.Editor
+import com.intellij.openapi.project.DumbAware
+import com.intellij.openapi.project.Project
+import com.intellij.psi.PsiFile
+
+/**
+ * Python 语言代码分析高亮 Pass 工厂。
+ */
+class PythonIndentGuidePassFactory :
+    TextEditorHighlightingPassFactoryRegistrar,
+    TextEditorHighlightingPassFactory,
+    DumbAware {
+
+    override fun createHighlightingPass(file: PsiFile, editor: Editor): TextEditorHighlightingPass? {
+        if (!BetterBracketsFileUtil.isHighlightingAllowed(file)) return null
+        if (!PythonBraceSupport.isPythonFile(file)) return null
+        return PythonIndentGuidePass(file.project, editor, file)
+    }
+
+    override fun registerHighlightingPassFactory(
+        registrar: TextEditorHighlightingPassRegistrar,
+        project: Project
+    ) {
+        registrar.registerTextEditorHighlightingPass(
+            this,
+            TextEditorHighlightingPassRegistrar.Anchor.AFTER,
+            Pass.UPDATE_ALL,
+            false,
+            false
+        )
+    }
+}
