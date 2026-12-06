@@ -21,6 +21,7 @@ class BetterBracketsState : PersistentStateComponent<BetterBracketsState> {
     var isJavaEnabled: Boolean = true
     var isKotlinEnabled: Boolean = true
     var isCppEnabled: Boolean = true
+    var isGoEnabled: Boolean = true
     var isPythonEnabled: Boolean = true
     var isSqlEnabled: Boolean = true
     var isHtmlEnabled: Boolean = true
@@ -53,6 +54,13 @@ class BetterBracketsState : PersistentStateComponent<BetterBracketsState> {
     var isCppAngleEnabled: Boolean = true
     var isCppIndentGuideEnabled: Boolean = true
     var isCppScopeEnabled: Boolean = true
+
+    // Go 子功能开关
+    var isGoRoundEnabled: Boolean = true
+    var isGoSquareEnabled: Boolean = true
+    var isGoCurlyEnabled: Boolean = true
+    var isGoIndentGuideEnabled: Boolean = true
+    var isGoScopeEnabled: Boolean = true
 
     // Python 子功能开关
     var isPythonRoundEnabled: Boolean = true
@@ -119,6 +127,10 @@ class BetterBracketsState : PersistentStateComponent<BetterBracketsState> {
     var cppCurlyColors: MutableList<String> = defaultPalette()
     var cppAngleColors: MutableList<String> = defaultPalette()
 
+    var goRoundColors: MutableList<String> = defaultPalette()
+    var goSquareColors: MutableList<String> = defaultPalette()
+    var goCurlyColors: MutableList<String> = defaultPalette()
+
     var pythonRoundColors: MutableList<String> = defaultPalette()
     var pythonSquareColors: MutableList<String> = defaultPalette()
     var pythonCurlyColors: MutableList<String> = defaultPalette()
@@ -173,6 +185,10 @@ class BetterBracketsState : PersistentStateComponent<BetterBracketsState> {
         this.cppSquareColors = other.cppSquareColors.toMutableList()
         this.cppCurlyColors = other.cppCurlyColors.toMutableList()
         this.cppAngleColors = other.cppAngleColors.toMutableList()
+
+        this.goRoundColors = other.goRoundColors.toMutableList()
+        this.goSquareColors = other.goSquareColors.toMutableList()
+        this.goCurlyColors = other.goCurlyColors.toMutableList()
 
         this.pythonRoundColors = other.pythonRoundColors.toMutableList()
         this.pythonSquareColors = other.pythonSquareColors.toMutableList()

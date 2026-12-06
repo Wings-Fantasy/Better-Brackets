@@ -106,6 +106,22 @@ class BetterBracketsColorConfigurable : Configurable {
             },
 
             LanguageConfigItem(
+                id = "GO",
+                displayName = "Go"
+            ) { state, onChanged ->
+                panel {
+                    group(BetterBracketsBundle.message("settings.color.group.color-palette")) {
+                        paletteHint(BetterBracketsBundle.message("settings.color.global.tip"))
+                        panel {
+                            paletteRow(BetterBracketsBundle.message("settings.color.global.round"), state::goRoundColors, onChanged)
+                            paletteRow(BetterBracketsBundle.message("settings.color.global.square"), state::goSquareColors, onChanged)
+                            paletteRow(BetterBracketsBundle.message("settings.color.global.curly"), state::goCurlyColors, onChanged)
+                        }
+                    }.topGap(TopGap.NONE)
+                }
+            },
+
+            LanguageConfigItem(
                 id = "PYTHON",
                 displayName = "Python"
             ) { state, onChanged ->
@@ -461,6 +477,9 @@ class BetterBracketsColorConfigurable : Configurable {
                 "cppSquareColors" -> targetState.cppSquareColors = workingColors.toMutableList()
                 "cppCurlyColors" -> targetState.cppCurlyColors = workingColors.toMutableList()
                 "cppAngleColors" -> targetState.cppAngleColors = workingColors.toMutableList()
+                "goRoundColors" -> targetState.goRoundColors = workingColors.toMutableList()
+                "goSquareColors" -> targetState.goSquareColors = workingColors.toMutableList()
+                "goCurlyColors" -> targetState.goCurlyColors = workingColors.toMutableList()
                 "pythonRoundColors" -> targetState.pythonRoundColors = workingColors.toMutableList()
                 "pythonSquareColors" -> targetState.pythonSquareColors = workingColors.toMutableList()
                 "pythonCurlyColors" -> targetState.pythonCurlyColors = workingColors.toMutableList()

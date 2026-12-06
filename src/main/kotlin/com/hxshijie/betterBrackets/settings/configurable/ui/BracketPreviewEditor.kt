@@ -132,7 +132,7 @@ open class BracketPreviewEditor(
     }
 
     private fun findInitialCaretOffset(code: String): Int {
-        val markers = listOf("System.out", "(matrix).forEach", "grid[0][0]", "len(items)", "(vip = 1", "<span>Better Brackets</span>", "return items", "transform:", "{{ user.profile.name }}", "environment:", "\"parameters\": {")
+        val markers = listOf("System.out", "(matrix).forEach", "grid[0][0]", "for _, row", "len(items)", "(vip = 1", "<span>Better Brackets</span>", "return items", "transform:", "{{ user.profile.name }}", "environment:", "\"parameters\": {")
         for (marker in markers) {
             val idx = code.indexOf(marker)
             if (idx >= 0) return idx
@@ -193,6 +193,24 @@ open class BracketPreviewEditor(
                             }
                         }
                     };
+                """.trimIndent()
+            ),
+            "GO" to LanguagePreviewDefinition(
+                extension = "go",
+                code = """
+                    type Store[T any] struct {
+                        Data map[string][]T
+                    }
+
+                    func Sync[T any](s *Store[T], grid [][][]int) (int, error) {
+                        cache := map[string][]int{"v1": {1, 2}, "v2": {3, 4}}
+                        if (((grid[0][0][0] + 1) * 2) - 3) > 0 {
+                            for _, row := range grid[0] {
+                                cache["v1"] = append(cache["v1"], (row[0] + (10 * 2)))
+                            }
+                        }
+                        return len(s.Data["k"]) + len(cache["v1"]), nil
+                    }
                 """.trimIndent()
             ),
             "PYTHON" to LanguagePreviewDefinition(
