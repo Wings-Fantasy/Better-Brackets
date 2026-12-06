@@ -175,20 +175,18 @@ class PythonIndentGuidePass(
 
                                 if (isIndentEnabled && colonLine < lastLine) {
                                     val indentColumn = getLineIndentColumn(document, headerLine, tabSize)
-                                    if (indentColumn > 0) {
-                                        val endLine = minOf(document.lineCount, lastLine + 1)
-                                        val blockKey = Triple(colonLine, endLine, indentColumn)
-                                        if (seenBlocks.add(blockKey)) {
-                                            val descriptor = IndentGuideDescriptor(indentColumn, colonLine, endLine)
-                                            val endOffset = if (endLine < document.lineCount) {
-                                                document.getLineStartOffset(endLine)
-                                            } else {
-                                                document.textLength
-                                            }
-                                            val textRange = TextRange(document.getLineStartOffset(colonLine), endOffset)
-                                            descriptors.add(descriptor)
-                                            lineInfos.add(IndentLineInfo(textRange, descriptor, color))
+                                    val endLine = minOf(document.lineCount, lastLine + 1)
+                                    val blockKey = Triple(colonLine, endLine, indentColumn)
+                                    if (seenBlocks.add(blockKey)) {
+                                        val descriptor = IndentGuideDescriptor(indentColumn, colonLine, endLine)
+                                        val endOffset = if (endLine < document.lineCount) {
+                                            document.getLineStartOffset(endLine)
+                                        } else {
+                                            document.textLength
                                         }
+                                        val textRange = TextRange(document.getLineStartOffset(colonLine), endOffset)
+                                        descriptors.add(descriptor)
+                                        lineInfos.add(IndentLineInfo(textRange, descriptor, color))
                                     }
                                 }
                             }
@@ -222,17 +220,15 @@ class PythonIndentGuidePass(
                                 val lIndent = getLineIndentColumn(document, startLine, tabSize)
                                 val indentColumn = minOf(hostIndent, lIndent)
 
-                                if (indentColumn > 0) {
-                                    val blockKey = Triple(startLine, endLine, indentColumn)
-                                    if (seenBlocks.add(blockKey)) {
-                                        val descriptor = IndentGuideDescriptor(indentColumn, startLine, endLine)
-                                        val textRange = TextRange(
-                                            document.getLineStartOffset(startLine),
-                                            document.getLineEndOffset(endLine)
-                                        )
-                                        descriptors.add(descriptor)
-                                        lineInfos.add(IndentLineInfo(textRange, descriptor, color))
-                                    }
+                                val blockKey = Triple(startLine, endLine, indentColumn)
+                                if (seenBlocks.add(blockKey)) {
+                                    val descriptor = IndentGuideDescriptor(indentColumn, startLine, endLine)
+                                    val textRange = TextRange(
+                                        document.getLineStartOffset(startLine),
+                                        document.getLineEndOffset(endLine)
+                                    )
+                                    descriptors.add(descriptor)
+                                    lineInfos.add(IndentLineInfo(textRange, descriptor, color))
                                 }
                             }
                         }

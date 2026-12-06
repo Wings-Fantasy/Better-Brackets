@@ -174,24 +174,22 @@ class CppIndentGuidePass(
                                 else -> lBraceIndent
                             }
 
-                            if (indentColumn > 0) {
-                                val guideStartLine = if (declLine in 0 until lBraceLine && declIndent == indentColumn) {
-                                    declLine
-                                } else {
-                                    lBraceLine
-                                }
+                            val guideStartLine = if (declLine in 0 until lBraceLine && declIndent == indentColumn) {
+                                declLine
+                            } else {
+                                lBraceLine
+                            }
 
-                                val key = Triple(guideStartLine, rBraceLine, indentColumn)
-                                if (seenBlocks.add(key)) {
-                                    val descriptor = IndentGuideDescriptor(indentColumn, guideStartLine, rBraceLine)
-                                    val textRange = TextRange(
-                                        document.getLineStartOffset(guideStartLine),
-                                        document.getLineEndOffset(rBraceLine)
-                                    )
+                            val key = Triple(guideStartLine, rBraceLine, indentColumn)
+                            if (seenBlocks.add(key)) {
+                                val descriptor = IndentGuideDescriptor(indentColumn, guideStartLine, rBraceLine)
+                                val textRange = TextRange(
+                                    document.getLineStartOffset(guideStartLine),
+                                    document.getLineEndOffset(rBraceLine)
+                                )
 
-                                    descriptors.add(descriptor)
-                                    lineInfos.add(IndentLineInfo(textRange, descriptor, color))
-                                }
+                                descriptors.add(descriptor)
+                                lineInfos.add(IndentLineInfo(textRange, descriptor, color))
                             }
                         }
                     }

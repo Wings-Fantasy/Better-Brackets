@@ -186,19 +186,16 @@ class HtmlIndentGuidePass(
 
                             if (startLine + 1 < endLine) {
                                 val indentColumn = getLineIndentColumn(document, startLine, tabSize)
+                                val key = Triple(startLine, endLine, indentColumn)
+                                if (seenBlocks.add(key)) {
+                                    val descriptor = IndentGuideDescriptor(indentColumn, startLine, endLine)
+                                    val textRange = TextRange(
+                                        document.getLineStartOffset(startLine),
+                                        document.getLineEndOffset(endLine)
+                                    )
 
-                                if (indentColumn > 0) {
-                                    val key = Triple(startLine, endLine, indentColumn)
-                                    if (seenBlocks.add(key)) {
-                                        val descriptor = IndentGuideDescriptor(indentColumn, startLine, endLine)
-                                        val textRange = TextRange(
-                                            document.getLineStartOffset(startLine),
-                                            document.getLineEndOffset(endLine)
-                                        )
-
-                                        descriptors.add(descriptor)
-                                        lineInfos.add(IndentLineInfo(textRange, descriptor, color))
-                                    }
+                                    descriptors.add(descriptor)
+                                    lineInfos.add(IndentLineInfo(textRange, descriptor, color))
                                 }
                             }
                         }
