@@ -237,6 +237,152 @@ class BetterBracketsFunctionConfigurable : Configurable {
             },
 
             LanguageConfigItem(
+                id = "GO",
+                displayName = "Go",
+                masterProp = settings::isGoEnabled
+            ) { state, live, onChanged ->
+                panel {
+                    group(BetterBracketsBundle.message("settings.function.group.bracket-rendering")) {
+                        row {
+                            checkBox(BetterBracketsBundle.message("settings.function.go.round"))
+                                .bindSelected(state::isGoRoundEnabled)
+                                .onChanged { cb ->
+                                    live.isGoRoundEnabled = cb.isSelected
+                                    onChanged()
+                                }
+                        }
+                        row {
+                            checkBox(BetterBracketsBundle.message("settings.function.go.square"))
+                                .bindSelected(state::isGoSquareEnabled)
+                                .onChanged { cb ->
+                                    live.isGoSquareEnabled = cb.isSelected
+                                    onChanged()
+                                }
+                        }
+                        row {
+                            checkBox(BetterBracketsBundle.message("settings.function.go.curly"))
+                                .bindSelected(state::isGoCurlyEnabled)
+                                .onChanged { cb ->
+                                    live.isGoCurlyEnabled = cb.isSelected
+                                    onChanged()
+                                }
+                        }
+                    }.topGap(TopGap.NONE)
+                    group(BetterBracketsBundle.message("settings.function.group.visual-aids")) {
+                        row {
+                            checkBox(BetterBracketsBundle.message("settings.function.global.indent-guide"))
+                                .bindSelected(state::isGoIndentGuideEnabled)
+                                .onChanged { cb ->
+                                    live.isGoIndentGuideEnabled = cb.isSelected
+                                    onChanged()
+                                }
+                        }
+                        row {
+                            checkBox(BetterBracketsBundle.message("settings.function.global.scope"))
+                                .bindSelected(state::isGoScopeEnabled)
+                                .comment(BetterBracketsBundle.message("settings.function.global.scope-comment"))
+                                .onChanged { cb ->
+                                    live.isGoScopeEnabled = cb.isSelected
+                                    onChanged()
+                                }
+                        }
+                    }
+                }
+            },
+
+            LanguageConfigItem(
+                id = "PYTHON",
+                displayName = "Python",
+                masterProp = settings::isPythonEnabled
+            ) { state, live, onChanged ->
+                panel {
+                    group(BetterBracketsBundle.message("settings.function.group.bracket-rendering")) {
+                        row {
+                            checkBox(BetterBracketsBundle.message("settings.function.python.round"))
+                                .bindSelected(state::isPythonRoundEnabled)
+                                .onChanged { cb ->
+                                    live.isPythonRoundEnabled = cb.isSelected
+                                    onChanged()
+                                }
+                        }
+                        row {
+                            checkBox(BetterBracketsBundle.message("settings.function.python.square"))
+                                .bindSelected(state::isPythonSquareEnabled)
+                                .onChanged { cb ->
+                                    live.isPythonSquareEnabled = cb.isSelected
+                                    onChanged()
+                                }
+                        }
+                        row {
+                            checkBox(BetterBracketsBundle.message("settings.function.python.curly"))
+                                .bindSelected(state::isPythonCurlyEnabled)
+                                .onChanged { cb ->
+                                    live.isPythonCurlyEnabled = cb.isSelected
+                                    onChanged()
+                                }
+                        }
+                    }.topGap(TopGap.NONE)
+                    group(BetterBracketsBundle.message("settings.function.group.visual-aids")) {
+                        row {
+                            checkBox(BetterBracketsBundle.message("settings.function.global.indent-guide"))
+                                .bindSelected(state::isPythonIndentGuideEnabled)
+                                .onChanged { cb ->
+                                    live.isPythonIndentGuideEnabled = cb.isSelected
+                                    onChanged()
+                                }
+                        }
+                        row {
+                            checkBox(BetterBracketsBundle.message("settings.function.global.scope"))
+                                .bindSelected(state::isPythonScopeEnabled)
+                                .comment(BetterBracketsBundle.message("settings.function.global.scope-comment"))
+                                .onChanged { cb ->
+                                    live.isPythonScopeEnabled = cb.isSelected
+                                    onChanged()
+                                }
+                        }
+                    }
+                }
+            },
+
+            LanguageConfigItem(
+                id = "SQL",
+                displayName = "SQL",
+                masterProp = settings::isSqlEnabled
+            ) { state, live, onChanged ->
+                panel {
+                    group(BetterBracketsBundle.message("settings.function.group.bracket-rendering")) {
+                        row {
+                            checkBox(BetterBracketsBundle.message("settings.function.sql.round"))
+                                .bindSelected(state::isSqlRoundEnabled)
+                                .onChanged { cb ->
+                                    live.isSqlRoundEnabled = cb.isSelected
+                                    onChanged()
+                                }
+                        }
+                    }.topGap(TopGap.NONE)
+                    group(BetterBracketsBundle.message("settings.function.group.visual-aids")) {
+                        row {
+                            checkBox(BetterBracketsBundle.message("settings.function.global.indent-guide"))
+                                .bindSelected(state::isSqlIndentGuideEnabled)
+                                .onChanged { cb ->
+                                    live.isSqlIndentGuideEnabled = cb.isSelected
+                                    onChanged()
+                                }
+                        }
+                        row {
+                            checkBox(BetterBracketsBundle.message("settings.function.global.scope"))
+                                .bindSelected(state::isSqlScopeEnabled)
+                                .comment(BetterBracketsBundle.message("settings.function.sql.scope-comment"))
+                                .onChanged { cb ->
+                                    live.isSqlScopeEnabled = cb.isSelected
+                                    onChanged()
+                                }
+                        }
+                    }
+                }
+            },
+
+            LanguageConfigItem(
                 id = "HTML",
                 displayName = "XML / HTML",
                 masterProp = settings::isHtmlEnabled
@@ -560,6 +706,9 @@ class BetterBracketsFunctionConfigurable : Configurable {
                 "JAVA" -> workingState.isJavaEnabled = value
                 "KOTLIN" -> workingState.isKotlinEnabled = value
                 "CPP" -> workingState.isCppEnabled = value
+                "GO" -> workingState.isGoEnabled = value
+                "PYTHON" -> workingState.isPythonEnabled = value
+                "SQL" -> workingState.isSqlEnabled = value
                 "HTML" -> workingState.isHtmlEnabled = value
                 "JS" -> workingState.isJsEnabled = value
                 "CSS" -> workingState.isCssEnabled = value

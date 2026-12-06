@@ -167,18 +167,16 @@ class KotlinIndentGuidePass(
                             val lBraceIndent = getLineIndentColumn(document, startLine, tabSize)
                             val indentColumn = minOf(hostIndent, lBraceIndent)
 
-                            if (indentColumn > 0) {
-                                val key = Triple(startLine, endLine, indentColumn)
-                                if (seenBlocks.add(key)) {
-                                    val descriptor = IndentGuideDescriptor(indentColumn, startLine, endLine)
-                                    val textRange = TextRange(
-                                        document.getLineStartOffset(startLine),
-                                        document.getLineEndOffset(endLine)
-                                    )
+                            val key = Triple(startLine, endLine, indentColumn)
+                            if (seenBlocks.add(key)) {
+                                val descriptor = IndentGuideDescriptor(indentColumn, startLine, endLine)
+                                val textRange = TextRange(
+                                    document.getLineStartOffset(startLine),
+                                    document.getLineEndOffset(endLine)
+                                )
 
-                                    descriptors.add(descriptor)
-                                    lineInfos.add(IndentLineInfo(textRange, descriptor, color))
-                                }
+                                descriptors.add(descriptor)
+                                lineInfos.add(IndentLineInfo(textRange, descriptor, color))
                             }
                         }
                     }

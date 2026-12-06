@@ -132,7 +132,7 @@ open class BracketPreviewEditor(
     }
 
     private fun findInitialCaretOffset(code: String): Int {
-        val markers = listOf("System.out", "grid[0][0]", "const config", "return items", "transform:", "<span>Better Brackets</span>", "{{ user.profile.name }}", "environment:", "\"parameters\": {")
+        val markers = listOf("System.out", "(matrix).forEach", "grid[0][0]", "for _, row", "len(items)", "(vip = 1", "<span>Better Brackets</span>", "return items", "transform:", "{{ user.profile.name }}", "environment:", "\"parameters\": {")
         for (marker in markers) {
             val idx = code.indexOf(marker)
             if (idx >= 0) return idx
@@ -193,6 +193,53 @@ open class BracketPreviewEditor(
                             }
                         }
                     };
+                """.trimIndent()
+            ),
+            "GO" to LanguagePreviewDefinition(
+                extension = "go",
+                code = """
+                    type Store[T any] struct {
+                        Data map[string][]T
+                    }
+
+                    func Sync[T any](s *Store[T], grid [][][]int) (int, error) {
+                        cache := map[string][]int{"v1": {1, 2}, "v2": {3, 4}}
+                        if (((grid[0][0][0] + 1) * 2) - 3) > 0 {
+                            for _, row := range grid[0] {
+                                cache["v1"] = append(cache["v1"], (row[0] + (10 * 2)))
+                            }
+                        }
+                        return len(s.Data["k"]) + len(cache["v1"]), nil
+                    }
+                """.trimIndent()
+            ),
+            "PYTHON" to LanguagePreviewDefinition(
+                extension = "py",
+                code = """
+                    class DataProcessor:
+                        def transform(self, items: dict[str, list[tuple[int, int]]]) -> list[str]:
+                            config = {"meta": {"scale": 2, "tags": ["fast", "v2"]}}
+                            if ((len(items) > 0) and (config["meta"]["scale"] > 1)):
+                                return [
+                                    f"{k}: {sum((x * (y + 1)) for x, y in pairs)}"
+                                    for k, pairs in items.items()
+                                ]
+                            return []
+                """.trimIndent()
+            ),
+            "SQL" to LanguagePreviewDefinition(
+                extension = "sql",
+                code = """
+                    SELECT u.id, COALESCE(UPPER(TRIM(u.name)), 'ANON') AS name
+                    FROM (
+                        SELECT id, name
+                        FROM users
+                        WHERE (status = 1 AND (vip = 1 OR score >= 90))
+                    ) u
+                    WHERE NOT EXISTS (
+                        SELECT 1 FROM blacklist b
+                        WHERE b.uid = u.id AND (b.forever = 1 OR b.end_at > CURRENT_DATE)
+                    )
                 """.trimIndent()
             ),
             "HTML" to LanguagePreviewDefinition(

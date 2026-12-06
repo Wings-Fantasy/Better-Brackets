@@ -167,17 +167,15 @@ class JsonIndentGuidePass(
                                     val lBraceIndent = getLineIndentColumn(document, startLine, tabSize)
                                     val indentColumn = minOf(hostIndent, lBraceIndent)
 
-                                    if (indentColumn > 0) {
-                                        val blockKey = Triple(startLine, endLine, indentColumn)
-                                        if (seenBlocks.add(blockKey)) {
-                                            val descriptor = IndentGuideDescriptor(indentColumn, startLine, endLine)
-                                            val textRange = TextRange(
-                                                document.getLineStartOffset(startLine),
-                                                document.getLineEndOffset(endLine)
-                                            )
-                                            descriptors.add(descriptor)
-                                            lineInfos.add(IndentLineInfo(textRange, descriptor, color))
-                                        }
+                                    val blockKey = Triple(startLine, endLine, indentColumn)
+                                    if (seenBlocks.add(blockKey)) {
+                                        val descriptor = IndentGuideDescriptor(indentColumn, startLine, endLine)
+                                        val textRange = TextRange(
+                                            document.getLineStartOffset(startLine),
+                                            document.getLineEndOffset(endLine)
+                                        )
+                                        descriptors.add(descriptor)
+                                        lineInfos.add(IndentLineInfo(textRange, descriptor, color))
                                     }
                                 }
                             }
@@ -208,17 +206,15 @@ class JsonIndentGuidePass(
                                     val lBracketIndent = getLineIndentColumn(document, startLine, tabSize)
                                     val indentColumn = minOf(hostIndent, lBracketIndent)
 
-                                    if (indentColumn > 0) {
-                                        val blockKey = Triple(startLine, endLine, indentColumn)
-                                        if (seenBlocks.add(blockKey)) {
-                                            val descriptor = IndentGuideDescriptor(indentColumn, startLine, endLine)
-                                            val textRange = TextRange(
-                                                document.getLineStartOffset(startLine),
-                                                document.getLineEndOffset(endLine)
-                                            )
-                                            descriptors.add(descriptor)
-                                            lineInfos.add(IndentLineInfo(textRange, descriptor, color))
-                                        }
+                                    val blockKey = Triple(startLine, endLine, indentColumn)
+                                    if (seenBlocks.add(blockKey)) {
+                                        val descriptor = IndentGuideDescriptor(indentColumn, startLine, endLine)
+                                        val textRange = TextRange(
+                                            document.getLineStartOffset(startLine),
+                                            document.getLineEndOffset(endLine)
+                                        )
+                                        descriptors.add(descriptor)
+                                        lineInfos.add(IndentLineInfo(textRange, descriptor, color))
                                     }
                                 }
                             }

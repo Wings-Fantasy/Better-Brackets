@@ -183,20 +183,18 @@ class YamlIndentGuidePass(
                             // 缩进引导线
                             if (isIndentEnabled && value != null && startLine < lastLine) {
                                 val indentColumn = getLineIndentColumn(document, startLine, tabSize)
-                                if (indentColumn > 0) {
-                                    val endLine = minOf(document.lineCount, lastLine + 1)
-                                    val blockKey = Triple(startLine, endLine, indentColumn)
-                                    if (seenBlocks.add(blockKey)) {
-                                        val descriptor = IndentGuideDescriptor(indentColumn, startLine, endLine)
-                                        val endOffset = if (endLine < document.lineCount) {
-                                            document.getLineStartOffset(endLine)
-                                        } else {
-                                            document.textLength
-                                        }
-                                        val textRange = TextRange(document.getLineStartOffset(startLine), endOffset)
-                                        descriptors.add(descriptor)
-                                        lineInfos.add(IndentLineInfo(textRange, descriptor, color))
+                                val endLine = minOf(document.lineCount, lastLine + 1)
+                                val blockKey = Triple(startLine, endLine, indentColumn)
+                                if (seenBlocks.add(blockKey)) {
+                                    val descriptor = IndentGuideDescriptor(indentColumn, startLine, endLine)
+                                    val endOffset = if (endLine < document.lineCount) {
+                                        document.getLineStartOffset(endLine)
+                                    } else {
+                                        document.textLength
                                     }
+                                    val textRange = TextRange(document.getLineStartOffset(startLine), endOffset)
+                                    descriptors.add(descriptor)
+                                    lineInfos.add(IndentLineInfo(textRange, descriptor, color))
                                 }
                             }
                         }
@@ -225,20 +223,18 @@ class YamlIndentGuidePass(
                         // 缩进引导线
                         if (isIndentEnabled && itemStartLine < itemLastLine) {
                             val indentColumn = getLineIndentColumn(document, itemStartLine, tabSize)
-                            if (indentColumn > 0) {
-                                val endLine = minOf(document.lineCount, itemLastLine + 1)
-                                val blockKey = Triple(itemStartLine, endLine, indentColumn)
-                                if (seenBlocks.add(blockKey)) {
-                                    val descriptor = IndentGuideDescriptor(indentColumn, itemStartLine, endLine)
-                                    val endOffset = if (endLine < document.lineCount) {
-                                        document.getLineStartOffset(endLine)
-                                    } else {
-                                        document.textLength
-                                    }
-                                    val textRange = TextRange(document.getLineStartOffset(itemStartLine), endOffset)
-                                    descriptors.add(descriptor)
-                                    lineInfos.add(IndentLineInfo(textRange, descriptor, color))
+                            val endLine = minOf(document.lineCount, itemLastLine + 1)
+                            val blockKey = Triple(itemStartLine, endLine, indentColumn)
+                            if (seenBlocks.add(blockKey)) {
+                                val descriptor = IndentGuideDescriptor(indentColumn, itemStartLine, endLine)
+                                val endOffset = if (endLine < document.lineCount) {
+                                    document.getLineStartOffset(endLine)
+                                } else {
+                                    document.textLength
                                 }
+                                val textRange = TextRange(document.getLineStartOffset(itemStartLine), endOffset)
+                                descriptors.add(descriptor)
+                                lineInfos.add(IndentLineInfo(textRange, descriptor, color))
                             }
                         }
                     }
@@ -264,17 +260,15 @@ class YamlIndentGuidePass(
                                 val endLine = document.getLineNumber(rBrace.startOffset)
                                 if (startLine + 1 < endLine) {
                                     val indentColumn = getLineIndentColumn(document, startLine, tabSize)
-                                    if (indentColumn > 0) {
-                                        val blockKey = Triple(startLine, endLine, indentColumn)
-                                        if (seenBlocks.add(blockKey)) {
-                                            val descriptor = IndentGuideDescriptor(indentColumn, startLine, endLine)
-                                            val textRange = TextRange(
-                                                document.getLineStartOffset(startLine),
-                                                document.getLineEndOffset(endLine)
-                                            )
-                                            descriptors.add(descriptor)
-                                            lineInfos.add(IndentLineInfo(textRange, descriptor, color))
-                                        }
+                                    val blockKey = Triple(startLine, endLine, indentColumn)
+                                    if (seenBlocks.add(blockKey)) {
+                                        val descriptor = IndentGuideDescriptor(indentColumn, startLine, endLine)
+                                        val textRange = TextRange(
+                                            document.getLineStartOffset(startLine),
+                                            document.getLineEndOffset(endLine)
+                                        )
+                                        descriptors.add(descriptor)
+                                        lineInfos.add(IndentLineInfo(textRange, descriptor, color))
                                     }
                                 }
                             }
@@ -298,17 +292,15 @@ class YamlIndentGuidePass(
                                 val endLine = document.getLineNumber(rBracket.startOffset)
                                 if (startLine + 1 < endLine) {
                                     val indentColumn = getLineIndentColumn(document, startLine, tabSize)
-                                    if (indentColumn > 0) {
-                                        val blockKey = Triple(startLine, endLine, indentColumn)
-                                        if (seenBlocks.add(blockKey)) {
-                                            val descriptor = IndentGuideDescriptor(indentColumn, startLine, endLine)
-                                            val textRange = TextRange(
-                                                document.getLineStartOffset(startLine),
-                                                document.getLineEndOffset(endLine)
-                                            )
-                                            descriptors.add(descriptor)
-                                            lineInfos.add(IndentLineInfo(textRange, descriptor, color))
-                                        }
+                                    val blockKey = Triple(startLine, endLine, indentColumn)
+                                    if (seenBlocks.add(blockKey)) {
+                                        val descriptor = IndentGuideDescriptor(indentColumn, startLine, endLine)
+                                        val textRange = TextRange(
+                                            document.getLineStartOffset(startLine),
+                                            document.getLineEndOffset(endLine)
+                                        )
+                                        descriptors.add(descriptor)
+                                        lineInfos.add(IndentLineInfo(textRange, descriptor, color))
                                     }
                                 }
                             }
