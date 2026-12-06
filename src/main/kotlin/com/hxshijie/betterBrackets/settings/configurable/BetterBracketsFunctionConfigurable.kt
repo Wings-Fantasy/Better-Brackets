@@ -291,6 +291,44 @@ class BetterBracketsFunctionConfigurable : Configurable {
             },
 
             LanguageConfigItem(
+                id = "SQL",
+                displayName = "SQL",
+                masterProp = settings::isSqlEnabled
+            ) { state, live, onChanged ->
+                panel {
+                    group(BetterBracketsBundle.message("settings.function.group.bracket-rendering")) {
+                        row {
+                            checkBox(BetterBracketsBundle.message("settings.function.sql.round"))
+                                .bindSelected(state::isSqlRoundEnabled)
+                                .onChanged { cb ->
+                                    live.isSqlRoundEnabled = cb.isSelected
+                                    onChanged()
+                                }
+                        }
+                    }.topGap(TopGap.NONE)
+                    group(BetterBracketsBundle.message("settings.function.group.visual-aids")) {
+                        row {
+                            checkBox(BetterBracketsBundle.message("settings.function.global.indent-guide"))
+                                .bindSelected(state::isSqlIndentGuideEnabled)
+                                .onChanged { cb ->
+                                    live.isSqlIndentGuideEnabled = cb.isSelected
+                                    onChanged()
+                                }
+                        }
+                        row {
+                            checkBox(BetterBracketsBundle.message("settings.function.global.scope"))
+                                .bindSelected(state::isSqlScopeEnabled)
+                                .comment(BetterBracketsBundle.message("settings.function.sql.scope-comment"))
+                                .onChanged { cb ->
+                                    live.isSqlScopeEnabled = cb.isSelected
+                                    onChanged()
+                                }
+                        }
+                    }
+                }
+            },
+
+            LanguageConfigItem(
                 id = "HTML",
                 displayName = "XML / HTML",
                 masterProp = settings::isHtmlEnabled
@@ -615,6 +653,7 @@ class BetterBracketsFunctionConfigurable : Configurable {
                 "KOTLIN" -> workingState.isKotlinEnabled = value
                 "CPP" -> workingState.isCppEnabled = value
                 "PYTHON" -> workingState.isPythonEnabled = value
+                "SQL" -> workingState.isSqlEnabled = value
                 "HTML" -> workingState.isHtmlEnabled = value
                 "JS" -> workingState.isJsEnabled = value
                 "CSS" -> workingState.isCssEnabled = value

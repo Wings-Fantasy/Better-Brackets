@@ -122,6 +122,20 @@ class BetterBracketsColorConfigurable : Configurable {
             },
 
             LanguageConfigItem(
+                id = "SQL",
+                displayName = "SQL"
+            ) { state, onChanged ->
+                panel {
+                    group(BetterBracketsBundle.message("settings.color.group.color-palette")) {
+                        paletteHint(BetterBracketsBundle.message("settings.color.global.tip"))
+                        panel {
+                            paletteRow(BetterBracketsBundle.message("settings.color.global.round"), state::sqlRoundColors, onChanged)
+                        }
+                    }.topGap(TopGap.NONE)
+                }
+            },
+
+            LanguageConfigItem(
                 id = "HTML",
                 displayName = "XML / HTML"
             ) { state, onChanged ->
@@ -450,6 +464,7 @@ class BetterBracketsColorConfigurable : Configurable {
                 "pythonRoundColors" -> targetState.pythonRoundColors = workingColors.toMutableList()
                 "pythonSquareColors" -> targetState.pythonSquareColors = workingColors.toMutableList()
                 "pythonCurlyColors" -> targetState.pythonCurlyColors = workingColors.toMutableList()
+                "sqlRoundColors" -> targetState.sqlRoundColors = workingColors.toMutableList()
                 "htmlTagColors" -> targetState.htmlTagColors = workingColors.toMutableList()
                 "jsRoundColors" -> targetState.jsRoundColors = workingColors.toMutableList()
                 "jsSquareColors" -> targetState.jsSquareColors = workingColors.toMutableList()

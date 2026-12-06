@@ -24,6 +24,7 @@
             <li><b>Kotlin</b>：函数调用、控制流、索引访问、解构赋值、闭包体、泛型实参与类型约束。</li>
             <li><b>C / C++</b>：深度适配 CLion 与 Android Studio 原生环境，动态感知宿主特性。</li>
             <li><b>Python</b>：函数调用、元组、列表推导式、索引切片、字典集合、f-string 插值与缩进代码块高亮。</li>
+            <li><b>SQL</b>：子查询、WITH 表达式、函数调用与条件分组圆括号 <code>( )</code> 专属着色，自适应多行垂直缩进线与作用域高亮。</li>
             <li><b>XML / HTML</b>：标签名与尖括号 <code>&lt;tag&gt;...&lt;/tag&gt;</code> 一体化配对着色。</li>
             <li><b>JavaScript / TypeScript</b>：箭头函数、分组表达式、对象字面量、解构语法及 TS 泛型参数。</li>
             <li><b>CSS</b>：媒体查询、伪类、<code>calc</code>/<code>var</code> 函数、属性选择器与样式声明块。</li>
@@ -42,6 +43,7 @@
     <depends optional="true" config-file="betterBrackets-java.xml">com.intellij.java</depends>
     <depends optional="true" config-file="betterBrackets-kotlin.xml">org.jetbrains.kotlin</depends>
     <depends optional="true" config-file="betterBrackets-python.xml">com.intellij.modules.python</depends>
+    <depends optional="true" config-file="betterBrackets-sql.xml">com.intellij.database</depends>
     <depends optional="true" config-file="betterBrackets-js.xml">JavaScript</depends>
     <depends optional="true" config-file="betterBrackets-css.xml">com.intellij.css</depends>
     <depends optional="true" config-file="betterBrackets-vue.xml">org.jetbrains.plugins.vue</depends>

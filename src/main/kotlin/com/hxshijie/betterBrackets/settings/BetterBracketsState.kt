@@ -22,6 +22,7 @@ class BetterBracketsState : PersistentStateComponent<BetterBracketsState> {
     var isKotlinEnabled: Boolean = true
     var isCppEnabled: Boolean = true
     var isPythonEnabled: Boolean = true
+    var isSqlEnabled: Boolean = true
     var isHtmlEnabled: Boolean = true
     var isJsEnabled: Boolean = true
     var isCssEnabled: Boolean = true
@@ -59,6 +60,11 @@ class BetterBracketsState : PersistentStateComponent<BetterBracketsState> {
     var isPythonCurlyEnabled: Boolean = true
     var isPythonIndentGuideEnabled: Boolean = true
     var isPythonScopeEnabled: Boolean = true
+
+    // Sql 子功能开关
+    var isSqlRoundEnabled: Boolean = true
+    var isSqlIndentGuideEnabled: Boolean = true
+    var isSqlScopeEnabled: Boolean = true
 
     // HTML 子功能开关
     var isHtmlTagTextEnabled: Boolean = true
@@ -117,6 +123,8 @@ class BetterBracketsState : PersistentStateComponent<BetterBracketsState> {
     var pythonSquareColors: MutableList<String> = defaultPalette()
     var pythonCurlyColors: MutableList<String> = defaultPalette()
 
+    var sqlRoundColors: MutableList<String> = defaultPalette()
+
     var htmlTagColors: MutableList<String> = defaultPalette()
 
     var jsRoundColors: MutableList<String> = defaultPalette()
@@ -169,6 +177,8 @@ class BetterBracketsState : PersistentStateComponent<BetterBracketsState> {
         this.pythonRoundColors = other.pythonRoundColors.toMutableList()
         this.pythonSquareColors = other.pythonSquareColors.toMutableList()
         this.pythonCurlyColors = other.pythonCurlyColors.toMutableList()
+
+        this.sqlRoundColors = other.sqlRoundColors.toMutableList()
 
         this.htmlTagColors = other.htmlTagColors.toMutableList()
 

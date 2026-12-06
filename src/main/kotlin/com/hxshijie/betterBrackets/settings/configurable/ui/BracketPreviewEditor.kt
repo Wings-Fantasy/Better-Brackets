@@ -132,7 +132,7 @@ open class BracketPreviewEditor(
     }
 
     private fun findInitialCaretOffset(code: String): Int {
-        val markers = listOf("System.out", "(matrix).forEach", "grid[0][0]", "len(items)", "<span>Better Brackets</span>", "return items", "transform:", "{{ user.profile.name }}", "environment:", "\"parameters\": {")
+        val markers = listOf("System.out", "(matrix).forEach", "grid[0][0]", "len(items)", "(vip = 1", "<span>Better Brackets</span>", "return items", "transform:", "{{ user.profile.name }}", "environment:", "\"parameters\": {")
         for (marker in markers) {
             val idx = code.indexOf(marker)
             if (idx >= 0) return idx
@@ -207,6 +207,21 @@ open class BracketPreviewEditor(
                                     for k, pairs in items.items()
                                 ]
                             return []
+                """.trimIndent()
+            ),
+            "SQL" to LanguagePreviewDefinition(
+                extension = "sql",
+                code = """
+                    SELECT u.id, COALESCE(UPPER(TRIM(u.name)), 'ANON') AS name
+                    FROM (
+                        SELECT id, name
+                        FROM users
+                        WHERE (status = 1 AND (vip = 1 OR score >= 90))
+                    ) u
+                    WHERE NOT EXISTS (
+                        SELECT 1 FROM blacklist b
+                        WHERE b.uid = u.id AND (b.forever = 1 OR b.end_at > CURRENT_DATE)
+                    )
                 """.trimIndent()
             ),
             "HTML" to LanguagePreviewDefinition(
