@@ -3,6 +3,7 @@ package com.hxshijie.betterBrackets.support.yaml
 import com.hxshijie.betterBrackets.core.BraceMatch
 import com.hxshijie.betterBrackets.core.BracePairProvider
 import com.hxshijie.betterBrackets.settings.BetterBracketsState
+import com.intellij.codeHighlighting.TextEditorHighlightingPass
 import com.intellij.openapi.editor.Editor
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
@@ -26,6 +27,10 @@ class YamlBraceSupport : BracePairProvider {
     override val languageId: String = "YAML"
 
     override fun isSupported(file: PsiFile): Boolean = file is YAMLFile
+
+    override fun createIndentGuidePass(file: PsiFile, editor: Editor): TextEditorHighlightingPass? {
+        return (file as? YAMLFile)?.let { YamlIndentGuidePass(it.project, editor, it) }
+    }
 
     override fun applyPreviewExtras(editor: Editor, psiFile: PsiFile, state: BetterBracketsState) {
         if (psiFile is YAMLFile) {

@@ -90,8 +90,7 @@
 
         <highlightVisitor implementation="com.hxshijie.betterBrackets.core.highlighter.BetterBracketsHighlightVisitor"/>
 
-        <highlightingPassFactory implementation="com.hxshijie.betterBrackets.support.cpp.CppIndentGuidePassFactory"/>
-        <highlightingPassFactory implementation="com.hxshijie.betterBrackets.support.html.HtmlIndentGuidePassFactory"/>
+        <highlightingPassFactory implementation="com.hxshijie.betterBrackets.core.highlighter.BetterBracketsIndentGuidePassFactory"/>
     </extensions>
 
     <extensions defaultExtensionNs="org.jetbrains.kotlin">

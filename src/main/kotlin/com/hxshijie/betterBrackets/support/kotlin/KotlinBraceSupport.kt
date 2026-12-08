@@ -3,6 +3,7 @@ package com.hxshijie.betterBrackets.support.kotlin
 import com.hxshijie.betterBrackets.core.BraceMatch
 import com.hxshijie.betterBrackets.core.BracePairProvider
 import com.hxshijie.betterBrackets.settings.BetterBracketsState
+import com.intellij.codeHighlighting.TextEditorHighlightingPass
 import com.intellij.openapi.editor.Editor
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
@@ -29,6 +30,10 @@ class KotlinBraceSupport : BracePairProvider {
     override val languageId: String = "KOTLIN"
 
     override fun isSupported(file: PsiFile): Boolean = file is KtFile
+
+    override fun createIndentGuidePass(file: PsiFile, editor: Editor): TextEditorHighlightingPass? {
+        return (file as? KtFile)?.let { KotlinIndentGuidePass(it.project, editor, it) }
+    }
 
     override fun applyPreviewExtras(editor: Editor, psiFile: PsiFile, state: BetterBracketsState) {
         if (psiFile is KtFile) {

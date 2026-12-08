@@ -3,6 +3,7 @@ package com.hxshijie.betterBrackets.support.css
 import com.hxshijie.betterBrackets.core.BraceMatch
 import com.hxshijie.betterBrackets.core.BracePairProvider
 import com.hxshijie.betterBrackets.settings.BetterBracketsState
+import com.intellij.codeHighlighting.TextEditorHighlightingPass
 import com.intellij.openapi.editor.Editor
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
@@ -30,6 +31,10 @@ class CssBraceSupport : BracePairProvider {
     override val languageId: String = "CSS"
 
     override fun isSupported(file: PsiFile): Boolean = file is CssFile
+
+    override fun createIndentGuidePass(file: PsiFile, editor: Editor): TextEditorHighlightingPass? {
+        return (file as? CssFile)?.let { CssIndentGuidePass(it.project, editor, it) }
+    }
 
     override fun applyPreviewExtras(editor: Editor, psiFile: PsiFile, state: BetterBracketsState) {
         if (psiFile is CssFile) {

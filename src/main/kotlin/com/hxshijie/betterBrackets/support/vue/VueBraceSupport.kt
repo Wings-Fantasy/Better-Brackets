@@ -6,6 +6,7 @@ import com.hxshijie.betterBrackets.settings.BetterBracketsState
 import com.hxshijie.betterBrackets.support.css.CssBraceSupport
 import com.hxshijie.betterBrackets.support.html.HtmlBraceSupport
 import com.hxshijie.betterBrackets.support.js.JsBraceSupport
+import com.intellij.codeHighlighting.TextEditorHighlightingPass
 import com.intellij.lang.injection.InjectedLanguageManager
 import com.intellij.openapi.editor.Editor
 import com.intellij.psi.PsiElement
@@ -24,6 +25,10 @@ class VueBraceSupport : BracePairProvider {
     override val languageId: String = "VUE"
 
     override fun isSupported(file: PsiFile): Boolean = isVueFile(file)
+
+    override fun createIndentGuidePass(file: PsiFile, editor: Editor): TextEditorHighlightingPass? {
+        return if (isSupported(file)) VueIndentGuidePass(file.project, editor, file) else null
+    }
 
     override fun applyPreviewExtras(editor: Editor, psiFile: PsiFile, state: BetterBracketsState) {
         if (isVueFile(psiFile)) {

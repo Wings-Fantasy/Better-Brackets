@@ -1,6 +1,7 @@
 package com.hxshijie.betterBrackets.core
 
 import com.hxshijie.betterBrackets.settings.BetterBracketsState
+import com.intellij.codeHighlighting.TextEditorHighlightingPass
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.extensions.ExtensionPointName
 import com.intellij.psi.PsiElement
@@ -44,6 +45,8 @@ interface BracePairProvider {
     }
 
     fun findBraceDepth(element: PsiElement): Int? = null
+
+    fun createIndentGuidePass(file: PsiFile, editor: Editor): TextEditorHighlightingPass? = null
 
     fun applyPreviewExtras(editor: Editor, psiFile: PsiFile, state: BetterBracketsState = BetterBracketsState.instance) {}
 }

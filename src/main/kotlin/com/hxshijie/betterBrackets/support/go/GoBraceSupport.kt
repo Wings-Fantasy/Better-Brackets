@@ -3,6 +3,7 @@ package com.hxshijie.betterBrackets.support.go
 import com.hxshijie.betterBrackets.core.BraceMatch
 import com.hxshijie.betterBrackets.core.BracePairProvider
 import com.hxshijie.betterBrackets.settings.BetterBracketsState
+import com.intellij.codeHighlighting.TextEditorHighlightingPass
 import com.intellij.lang.Language
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.util.TextRange
@@ -32,6 +33,10 @@ class GoBraceSupport : BracePairProvider {
     override val languageId: String = "GO"
 
     override fun isSupported(file: PsiFile): Boolean = isGoFile(file)
+
+    override fun createIndentGuidePass(file: PsiFile, editor: Editor): TextEditorHighlightingPass? {
+        return if (isSupported(file)) GoIndentGuidePass(file.project, editor, file) else null
+    }
 
     override fun applyPreviewExtras(editor: Editor, psiFile: PsiFile, state: BetterBracketsState) {
         if (isGoFile(psiFile)) {

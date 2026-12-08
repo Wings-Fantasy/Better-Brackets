@@ -3,6 +3,7 @@ package com.hxshijie.betterBrackets.support.json
 import com.hxshijie.betterBrackets.core.BraceMatch
 import com.hxshijie.betterBrackets.core.BracePairProvider
 import com.hxshijie.betterBrackets.settings.BetterBracketsState
+import com.intellij.codeHighlighting.TextEditorHighlightingPass
 import com.intellij.json.JsonElementTypes
 import com.intellij.json.psi.JsonArray
 import com.intellij.json.psi.JsonFile
@@ -28,6 +29,10 @@ class JsonBraceSupport : BracePairProvider {
     override val languageId: String = "JSON"
 
     override fun isSupported(file: PsiFile): Boolean = file is JsonFile
+
+    override fun createIndentGuidePass(file: PsiFile, editor: Editor): TextEditorHighlightingPass? {
+        return (file as? JsonFile)?.let { JsonIndentGuidePass(it.project, editor, it) }
+    }
 
     override fun applyPreviewExtras(editor: Editor, psiFile: PsiFile, state: BetterBracketsState) {
         if (psiFile is JsonFile) {

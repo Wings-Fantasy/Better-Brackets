@@ -2,8 +2,4 @@
     <extensions defaultExtensionNs="com.hxshijie.betterBrackets">
         <braceSupport implementation="com.hxshijie.betterBrackets.support.yaml.YamlBraceSupport"/>
     </extensions>
-
-    <extensions defaultExtensionNs="com.intellij">
-        <highlightingPassFactory implementation="com.hxshijie.betterBrackets.support.yaml.YamlIndentGuidePassFactory"/>
-    </extensions>
 </idea-plugin>

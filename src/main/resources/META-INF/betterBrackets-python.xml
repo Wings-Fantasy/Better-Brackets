@@ -2,8 +2,4 @@
     <extensions defaultExtensionNs="com.hxshijie.betterBrackets">
         <braceSupport implementation="com.hxshijie.betterBrackets.support.python.PythonBraceSupport"/>
     </extensions>
-
-    <extensions defaultExtensionNs="com.intellij">
-        <highlightingPassFactory implementation="com.hxshijie.betterBrackets.support.python.PythonIndentGuidePassFactory"/>
-    </extensions>
 </idea-plugin>

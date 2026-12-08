@@ -3,6 +3,7 @@ package com.hxshijie.betterBrackets.support.python
 import com.hxshijie.betterBrackets.core.BraceMatch
 import com.hxshijie.betterBrackets.core.BracePairProvider
 import com.hxshijie.betterBrackets.settings.BetterBracketsState
+import com.intellij.codeHighlighting.TextEditorHighlightingPass
 import com.intellij.openapi.editor.Editor
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
@@ -24,6 +25,10 @@ class PythonBraceSupport : BracePairProvider {
     override val languageId: String = "PYTHON"
 
     override fun isSupported(file: PsiFile): Boolean = isPythonFile(file)
+
+    override fun createIndentGuidePass(file: PsiFile, editor: Editor): TextEditorHighlightingPass? {
+        return if (isSupported(file)) PythonIndentGuidePass(file.project, editor, file) else null
+    }
 
     override fun applyPreviewExtras(editor: Editor, psiFile: PsiFile, state: BetterBracketsState) {
         if (isPythonFile(psiFile)) {
