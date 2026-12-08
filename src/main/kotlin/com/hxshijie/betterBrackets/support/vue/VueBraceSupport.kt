@@ -2,6 +2,7 @@ package com.hxshijie.betterBrackets.support.vue
 
 import com.hxshijie.betterBrackets.core.BraceMatch
 import com.hxshijie.betterBrackets.core.BracePairProvider
+import com.hxshijie.betterBrackets.core.highlighter.IndentGuidePassSpec
 import com.hxshijie.betterBrackets.settings.BetterBracketsState
 import com.hxshijie.betterBrackets.support.css.CssBraceSupport
 import com.hxshijie.betterBrackets.support.html.HtmlBraceSupport
@@ -26,14 +27,10 @@ class VueBraceSupport : BracePairProvider {
 
     override fun isSupported(file: PsiFile): Boolean = isVueFile(file)
 
+    override fun getIndentGuidePassSpec(): IndentGuidePassSpec = VueIndentGuidePass
+
     override fun createIndentGuidePass(file: PsiFile, editor: Editor): TextEditorHighlightingPass? {
         return if (isSupported(file)) VueIndentGuidePass(file.project, editor, file) else null
-    }
-
-    override fun applyPreviewExtras(editor: Editor, psiFile: PsiFile, state: BetterBracketsState) {
-        if (isVueFile(psiFile)) {
-            VueIndentGuidePass.applyForPreview(editor, psiFile, state)
-        }
     }
 
     override fun isEnabled(state: BetterBracketsState): Boolean = state.isVueEnabled

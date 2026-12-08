@@ -2,6 +2,7 @@ package com.hxshijie.betterBrackets.support.sql
 
 import com.hxshijie.betterBrackets.core.BraceMatch
 import com.hxshijie.betterBrackets.core.BracePairProvider
+import com.hxshijie.betterBrackets.core.highlighter.IndentGuidePassSpec
 import com.hxshijie.betterBrackets.settings.BetterBracketsState
 import com.intellij.codeHighlighting.TextEditorHighlightingPass
 import com.intellij.lang.Language
@@ -26,14 +27,10 @@ class SqlBraceSupport : BracePairProvider {
 
     override fun isSupported(file: PsiFile): Boolean = isSqlFile(file)
 
+    override fun getIndentGuidePassSpec(): IndentGuidePassSpec = SqlIndentGuidePass
+
     override fun createIndentGuidePass(file: PsiFile, editor: Editor): TextEditorHighlightingPass? {
         return if (isSupported(file)) SqlIndentGuidePass(file.project, editor, file) else null
-    }
-
-    override fun applyPreviewExtras(editor: Editor, psiFile: PsiFile, state: BetterBracketsState) {
-        if (isSqlFile(psiFile)) {
-            SqlIndentGuidePass.applyForPreview(editor, psiFile, state)
-        }
     }
 
     override fun isEnabled(state: BetterBracketsState): Boolean = state.isSqlEnabled

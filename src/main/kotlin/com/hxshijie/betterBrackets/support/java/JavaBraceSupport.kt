@@ -2,6 +2,7 @@ package com.hxshijie.betterBrackets.support.java
 
 import com.hxshijie.betterBrackets.core.BraceMatch
 import com.hxshijie.betterBrackets.core.BracePairProvider
+import com.hxshijie.betterBrackets.core.highlighter.IndentGuidePassSpec
 import com.hxshijie.betterBrackets.settings.BetterBracketsState
 import com.intellij.codeHighlighting.TextEditorHighlightingPass
 import com.intellij.openapi.editor.Editor
@@ -28,14 +29,10 @@ class JavaBraceSupport : BracePairProvider {
 
     override fun isSupported(file: PsiFile): Boolean = file is PsiJavaFile
 
+    override fun getIndentGuidePassSpec(): IndentGuidePassSpec = JavaIndentGuidePass
+
     override fun createIndentGuidePass(file: PsiFile, editor: Editor): TextEditorHighlightingPass? {
         return (file as? PsiJavaFile)?.let { JavaIndentGuidePass(it.project, editor, it) }
-    }
-
-    override fun applyPreviewExtras(editor: Editor, psiFile: PsiFile, state: BetterBracketsState) {
-        if (psiFile is PsiJavaFile) {
-            JavaIndentGuidePass.applyForPreview(editor, psiFile, state)
-        }
     }
 
     override fun isEnabled(state: BetterBracketsState): Boolean = state.isJavaEnabled

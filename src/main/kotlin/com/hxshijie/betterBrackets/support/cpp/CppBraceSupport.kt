@@ -2,6 +2,7 @@ package com.hxshijie.betterBrackets.support.cpp
 
 import com.hxshijie.betterBrackets.core.BraceMatch
 import com.hxshijie.betterBrackets.core.BracePairProvider
+import com.hxshijie.betterBrackets.core.highlighter.IndentGuidePassSpec
 import com.hxshijie.betterBrackets.settings.BetterBracketsState
 import com.intellij.codeHighlighting.TextEditorHighlightingPass
 import com.intellij.openapi.editor.Editor
@@ -28,14 +29,10 @@ class CppBraceSupport : BracePairProvider {
         return CppSupportUtil.isCppSupportedEnvironment() && isCppFile(file)
     }
 
+    override fun getIndentGuidePassSpec(): IndentGuidePassSpec = CppIndentGuidePass
+
     override fun createIndentGuidePass(file: PsiFile, editor: Editor): TextEditorHighlightingPass? {
         return if (isSupported(file)) CppIndentGuidePass(file.project, editor, file) else null
-    }
-
-    override fun applyPreviewExtras(editor: Editor, psiFile: PsiFile, state: BetterBracketsState) {
-        if (isSupported(psiFile)) {
-            CppIndentGuidePass.applyForPreview(editor, psiFile, state)
-        }
     }
 
     override fun isEnabled(state: BetterBracketsState): Boolean {

@@ -26,7 +26,10 @@ import kotlin.math.min
  */
 class IndentGuideRenderer(
     val color: Color,
-    val indentColumn: Int
+    val indentColumn: Int,
+    val targetStartLine: Int = -1,
+    val targetEndLine: Int = -1,
+    val checkLineIndent: Boolean = true
 ) : CustomHighlighterRenderer {
 
     override fun paint(editor: Editor, highlighter: RangeHighlighter, g: Graphics) {
@@ -34,23 +37,27 @@ class IndentGuideRenderer(
 
         val doc = highlighter.document
         val startOffset = highlighter.startOffset
-        val endOffset = highlighter.endOffset
-        if (startOffset >= doc.textLength) return
+        if (doc.lineCount == 0 || startOffset >= doc.textLength) return
 
-        val startLine = doc.getLineNumber(startOffset)
-        val endLine = doc.getLineNumber(endOffset)
-        if (startLine + 1 >= endLine) return
+        val hasExplicitLines = targetStartLine >= 0 && targetEndLine >= 0
+        val startLine = if (hasExplicitLines) targetStartLine else doc.getLineNumber(startOffset)
+        val endLine = if (hasExplicitLines) targetEndLine else doc.getLineNumber(highlighter.endOffset)
+        if (startLine < 0 || startLine + 1 >= endLine || startLine + 1 >= doc.lineCount) return
 
         val lineHeight = editor.lineHeight
 
         val startVisualPos = editor.logicalToVisualPosition(LogicalPosition(startLine + 1, indentColumn))
-        val endVisualPos = editor.logicalToVisualPosition(LogicalPosition(endLine, indentColumn))
-
         val pointX = editor.visualPositionToXY(startVisualPos).x
         val targetX = max(0, pointX + getIndentGuideShift(editor))
 
         val startY = editor.visualPositionToXY(startVisualPos).y
-        var maxY = editor.visualPositionToXY(endVisualPos).y
+        var maxY = if (endLine >= doc.lineCount) {
+            val lastLinePos = editor.logicalToVisualPosition(LogicalPosition(doc.lineCount - 1, indentColumn))
+            editor.visualPositionToXY(lastLinePos).y + lineHeight
+        } else {
+            val endVisualPos = editor.logicalToVisualPosition(LogicalPosition(endLine, indentColumn))
+            editor.visualPositionToXY(endVisualPos).y
+        }
 
         val clip = g.clipBounds
         if (clip != null) {
@@ -72,14 +79,52 @@ class IndentGuideRenderer(
         try {
             g2d.color = color
 
-            val tabSize = EditorUtil.getTabSize(editor).coerceAtLeast(1)
             val softWraps = editor.softWrapModel.registeredSoftWraps
+            if (!checkLineIndent) {
+                if (selected || softWraps.isEmpty()) {
+                    paintVerticalLine(g2d, targetX, startY, maxY, selected)
+                } else {
+                    var curY = startY
+                    var startVisualLine = startVisualPos.line
+                    if (clip != null && curY < clip.y) {
+                        curY = clip.y
+                        startVisualLine = editor.yToVisualLine(clip.y)
+                    }
+                    val it = VisualLinesIterator(editor as EditorImpl, startVisualLine)
+                    while (!it.atEnd()) {
+                        val lineY = it.y
+                        if (lineY >= curY) {
+                            if (lineY >= maxY) break
+                            if (it.startsWithSoftWrap()) {
+                                val softWrap: SoftWrap = softWraps[it.startOrPrevWrapIndex]
+                                if (softWrap.indentInColumns < indentColumn) {
+                                    if (curY < lineY) {
+                                        paintVerticalLine(g2d, targetX, curY, lineY, false)
+                                    }
+                                    curY = lineY + lineHeight
+                                }
+                            }
+                        }
+                        it.advance()
+                    }
+                    if (curY < maxY) {
+                        paintVerticalLine(g2d, targetX, curY, maxY, false)
+                    }
+                }
+                return
+            }
 
+            val tabSize = EditorUtil.getTabSize(editor).coerceAtLeast(1)
             val drawSegment = { segStart: Int, segEnd: Int ->
                 val segStartVisual = editor.logicalToVisualPosition(LogicalPosition(segStart, indentColumn))
-                val segEndVisual = editor.logicalToVisualPosition(LogicalPosition(segEnd + 1, indentColumn))
                 val segStartY = editor.visualPositionToXY(segStartVisual).y
-                var segMaxY = editor.visualPositionToXY(segEndVisual).y
+                var segMaxY = if (segEnd + 1 >= doc.lineCount) {
+                    val lastLinePos = editor.logicalToVisualPosition(LogicalPosition(doc.lineCount - 1, indentColumn))
+                    editor.visualPositionToXY(lastLinePos).y + lineHeight
+                } else {
+                    val segEndVisual = editor.logicalToVisualPosition(LogicalPosition(segEnd + 1, indentColumn))
+                    editor.visualPositionToXY(segEndVisual).y
+                }
 
                 var paintAllowed = true
                 if (clip != null) {
@@ -92,19 +137,15 @@ class IndentGuideRenderer(
                 if (paintAllowed && segStartY < segMaxY) {
                     val actualStartY = if (clip != null && segStartY < clip.y) clip.y else segStartY
                     if (actualStartY < segMaxY) {
-                        if (selected) {
-                            LinePainter2D.paint(g2d, targetX.toDouble(), actualStartY.toDouble(), targetX.toDouble(), (segMaxY - 1).toDouble())
-                            LinePainter2D.paint(g2d, (targetX + 1).toDouble(), actualStartY.toDouble(), (targetX + 1).toDouble(), (segMaxY - 1).toDouble())
-                        } else {
-                            LinePainter2D.paint(g2d, targetX.toDouble(), actualStartY.toDouble(), targetX.toDouble(), (segMaxY - 1).toDouble())
-                        }
+                        paintVerticalLine(g2d, targetX, actualStartY, segMaxY, selected)
                     }
                 }
             }
 
             if (softWraps.isEmpty()) {
+                val effectiveRenderEndLine = minOf(endLine, doc.lineCount)
                 var segStartLine = -1
-                for (line in (startLine + 1) until endLine) {
+                for (line in (startLine + 1) until effectiveRenderEndLine) {
                     if (isLineValidForIndentGuide(doc, line, indentColumn, tabSize)) {
                         if (segStartLine == -1) {
                             segStartLine = line
@@ -117,7 +158,7 @@ class IndentGuideRenderer(
                     }
                 }
                 if (segStartLine != -1) {
-                    drawSegment(segStartLine, endLine - 1)
+                    drawSegment(segStartLine, effectiveRenderEndLine - 1)
                 }
             } else {
                 var curY = startY
@@ -135,24 +176,14 @@ class IndentGuideRenderer(
                         val isLogicalLineValid = isLineValidForIndentGuide(doc, logLine, indentColumn, tabSize)
                         if (!isLogicalLineValid) {
                             if (curY < lineY) {
-                                if (selected) {
-                                    LinePainter2D.paint(g2d, targetX.toDouble(), curY.toDouble(), targetX.toDouble(), (lineY - 1).toDouble())
-                                    LinePainter2D.paint(g2d, (targetX + 1).toDouble(), curY.toDouble(), (targetX + 1).toDouble(), (lineY - 1).toDouble())
-                                } else {
-                                    LinePainter2D.paint(g2d, targetX.toDouble(), curY.toDouble(), targetX.toDouble(), (lineY - 1).toDouble())
-                                }
+                                paintVerticalLine(g2d, targetX, curY, lineY, selected)
                             }
                             curY = lineY + lineHeight
                         } else if (it.startsWithSoftWrap()) {
                             val softWrap: SoftWrap = softWraps[it.startOrPrevWrapIndex]
                             if (softWrap.indentInColumns < indentColumn) {
                                 if (curY < lineY) {
-                                    if (selected) {
-                                        LinePainter2D.paint(g2d, targetX.toDouble(), curY.toDouble(), targetX.toDouble(), (lineY - 1).toDouble())
-                                        LinePainter2D.paint(g2d, (targetX + 1).toDouble(), curY.toDouble(), (targetX + 1).toDouble(), (lineY - 1).toDouble())
-                                    } else {
-                                        LinePainter2D.paint(g2d, targetX.toDouble(), curY.toDouble(), targetX.toDouble(), (lineY - 1).toDouble())
-                                    }
+                                    paintVerticalLine(g2d, targetX, curY, lineY, selected)
                                 }
                                 curY = lineY + lineHeight
                             }
@@ -161,16 +192,26 @@ class IndentGuideRenderer(
                     it.advance()
                 }
                 if (curY < maxY) {
-                    if (selected) {
-                        LinePainter2D.paint(g2d, targetX.toDouble(), curY.toDouble(), targetX.toDouble(), (maxY - 1).toDouble())
-                        LinePainter2D.paint(g2d, (targetX + 1).toDouble(), curY.toDouble(), (targetX + 1).toDouble(), (maxY - 1).toDouble())
-                    } else {
-                        LinePainter2D.paint(g2d, targetX.toDouble(), curY.toDouble(), targetX.toDouble(), (maxY - 1).toDouble())
-                    }
+                    paintVerticalLine(g2d, targetX, curY, maxY, selected)
                 }
             }
         } finally {
             g2d.color = oldColor
+        }
+    }
+
+    private fun paintVerticalLine(
+        g2d: Graphics2D,
+        targetX: Int,
+        startY: Int,
+        endY: Int,
+        selected: Boolean
+    ) {
+        if (selected) {
+            LinePainter2D.paint(g2d, targetX.toDouble(), startY.toDouble(), targetX.toDouble(), (endY - 1).toDouble())
+            LinePainter2D.paint(g2d, (targetX + 1).toDouble(), startY.toDouble(), (targetX + 1).toDouble(), (endY - 1).toDouble())
+        } else {
+            LinePainter2D.paint(g2d, targetX.toDouble(), startY.toDouble(), targetX.toDouble(), (endY - 1).toDouble())
         }
     }
 
