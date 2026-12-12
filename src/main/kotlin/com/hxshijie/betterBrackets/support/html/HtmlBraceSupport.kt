@@ -2,14 +2,19 @@ package com.hxshijie.betterBrackets.support.html
 
 import com.hxshijie.betterBrackets.core.BraceMatch
 import com.hxshijie.betterBrackets.core.BracePairProvider
+import com.hxshijie.betterBrackets.core.highlighter.IndentGuidePassSpec
 import com.hxshijie.betterBrackets.settings.BetterBracketsState
 import com.hxshijie.betterBrackets.support.vue.VueBraceSupport
+import com.intellij.codeHighlighting.TextEditorHighlightingPass
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.util.TextRange
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
+import com.intellij.psi.xml.XmlAttribute
+import com.intellij.psi.xml.XmlAttributeValue
 import com.intellij.psi.xml.XmlFile
 import com.intellij.psi.xml.XmlTag
+import com.intellij.psi.xml.XmlText
 import com.intellij.xml.util.XmlTagUtil
 
 /**
@@ -21,23 +26,39 @@ class HtmlBraceSupport : BracePairProvider {
 
     override fun isSupported(file: PsiFile): Boolean = file is XmlFile && !VueBraceSupport.isVueFile(file)
 
-    override fun applyPreviewExtras(editor: Editor, psiFile: PsiFile, state: BetterBracketsState) {
-        if (psiFile is XmlFile && !VueBraceSupport.isVueFile(psiFile)) {
-            HtmlIndentGuidePass.applyForPreview(editor, psiFile, state)
-        }
+    override fun getIndentGuidePassSpec(): IndentGuidePassSpec = HtmlIndentGuidePass
+
+    override fun createIndentGuidePass(file: PsiFile, editor: Editor): TextEditorHighlightingPass? {
+        return (file as? XmlFile)
+            ?.takeIf { !VueBraceSupport.isVueFile(it) }
+            ?.let { HtmlIndentGuidePass(it.project, editor, it) }
     }
 
     override fun isEnabled(state: BetterBracketsState): Boolean = state.isHtmlEnabled
 
     override fun findBraceMatch(element: PsiElement, state: BetterBracketsState): BraceMatch? {
         if (!isEnabled(state) || !state.isHtmlTagTextEnabled) return null
+        if (element.firstChild != null) return null
 
-        val tag = element.parent as? XmlTag
-            ?: element.parent?.parent as? XmlTag
+        val parent = element.parent ?: return null
+        if (parent is XmlAttribute || parent is XmlAttributeValue || parent is XmlText) return null
+
+        val tag = parent as? XmlTag
+            ?: parent.parent as? XmlTag
             ?: return null
 
-        val tagRanges = extractTagRanges(tag)
         val elementRange = element.textRange ?: return null
+        val startTagRange = XmlTagUtil.getStartTagRange(tag)
+        val endTagRange = XmlTagUtil.getEndTagRange(tag)
+        val inStartTag = startTagRange != null &&
+            elementRange.startOffset >= startTagRange.startOffset &&
+            elementRange.endOffset <= startTagRange.endOffset
+        val inEndTag = endTagRange != null &&
+            elementRange.startOffset >= endTagRange.startOffset &&
+            elementRange.endOffset <= endTagRange.endOffset
+        if (!inStartTag && !inEndTag) return null
+
+        val tagRanges = extractTagRanges(tag)
         val isMatched = tagRanges.any { it == elementRange || it.contains(elementRange) || elementRange.contains(it) }
         if (!isMatched) return null
 

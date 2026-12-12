@@ -4,9 +4,9 @@
     <vendor email="hxshijie@outlook.com" url="https://www.hxshijie.com">wings-fantasy</vendor>
 
     <description><![CDATA[
-        <p><b>Better Brackets</b> is a open-source, free, clean, elegant, precise, and lightweight bracket pair colorizer plugin for IntelliJ-based IDEs.</p>
+        <p><b>Better Brackets</b> is an open-source, free, clean, elegant, precise, and lightweight bracket pair colorizer plugin for IntelliJ-based IDEs.</p>
 
-        <p><b>Better-Brackets (更好的括号)</b>: 开源免费、简洁优雅、精准轻量的多层级括号色彩与结构辅助插件。</p>
+        <p><b>Better Brackets (更好的括号)</b>: 开源免费、简洁优雅、精准轻量的多层级括号色彩与结构辅助插件。</p>
         <p>为不同嵌套层级的括号（圆括号、方括号、花括号与泛型尖括号）赋予不同的颜色，帮助开发者快速理清代码结构。当嵌套层级超过调色板数量时，会自动循环平滑过渡。</p>
 
         <h3>✨ 核心特性 (Key Features)</h3>
@@ -90,8 +90,7 @@
 
         <highlightVisitor implementation="com.hxshijie.betterBrackets.core.highlighter.BetterBracketsHighlightVisitor"/>
 
-        <highlightingPassFactory implementation="com.hxshijie.betterBrackets.support.cpp.CppIndentGuidePassFactory"/>
-        <highlightingPassFactory implementation="com.hxshijie.betterBrackets.support.html.HtmlIndentGuidePassFactory"/>
+        <highlightingPassFactory implementation="com.hxshijie.betterBrackets.core.highlighter.BetterBracketsIndentGuidePassFactory"/>
     </extensions>
 
     <extensions defaultExtensionNs="org.jetbrains.kotlin">

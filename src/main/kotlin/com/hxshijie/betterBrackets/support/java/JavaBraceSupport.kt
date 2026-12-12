@@ -2,7 +2,9 @@ package com.hxshijie.betterBrackets.support.java
 
 import com.hxshijie.betterBrackets.core.BraceMatch
 import com.hxshijie.betterBrackets.core.BracePairProvider
+import com.hxshijie.betterBrackets.core.highlighter.IndentGuidePassSpec
 import com.hxshijie.betterBrackets.settings.BetterBracketsState
+import com.intellij.codeHighlighting.TextEditorHighlightingPass
 import com.intellij.openapi.editor.Editor
 import com.intellij.psi.*
 import com.intellij.psi.tree.IElementType
@@ -27,17 +29,17 @@ class JavaBraceSupport : BracePairProvider {
 
     override fun isSupported(file: PsiFile): Boolean = file is PsiJavaFile
 
-    override fun applyPreviewExtras(editor: Editor, psiFile: PsiFile, state: BetterBracketsState) {
-        if (psiFile is PsiJavaFile) {
-            JavaIndentGuidePass.applyForPreview(editor, psiFile, state)
-        }
+    override fun getIndentGuidePassSpec(): IndentGuidePassSpec = JavaIndentGuidePass
+
+    override fun createIndentGuidePass(file: PsiFile, editor: Editor): TextEditorHighlightingPass? {
+        return (file as? PsiJavaFile)?.let { JavaIndentGuidePass(it.project, editor, it) }
     }
 
     override fun isEnabled(state: BetterBracketsState): Boolean = state.isJavaEnabled
 
     override fun findBraceMatch(element: PsiElement, state: BetterBracketsState): BraceMatch? {
+        if (element !is PsiJavaToken || element.textLength != 1) return null
         if (!isEnabled(state)) return null
-        if (element !is PsiJavaToken) return null
 
         val tokenType: IElementType = element.tokenType
         val bracketType = getBracketType(element, tokenType) ?: return null

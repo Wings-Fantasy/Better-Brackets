@@ -2,7 +2,9 @@ package com.hxshijie.betterBrackets.support.kotlin
 
 import com.hxshijie.betterBrackets.core.BraceMatch
 import com.hxshijie.betterBrackets.core.BracePairProvider
+import com.hxshijie.betterBrackets.core.highlighter.IndentGuidePassSpec
 import com.hxshijie.betterBrackets.settings.BetterBracketsState
+import com.intellij.codeHighlighting.TextEditorHighlightingPass
 import com.intellij.openapi.editor.Editor
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
@@ -30,15 +32,18 @@ class KotlinBraceSupport : BracePairProvider {
 
     override fun isSupported(file: PsiFile): Boolean = file is KtFile
 
-    override fun applyPreviewExtras(editor: Editor, psiFile: PsiFile, state: BetterBracketsState) {
-        if (psiFile is KtFile) {
-            KotlinIndentGuidePass.applyForPreview(editor, psiFile, state)
-        }
+    override fun getIndentGuidePassSpec(): IndentGuidePassSpec = KotlinIndentGuidePass
+
+    override fun createIndentGuidePass(file: PsiFile, editor: Editor): TextEditorHighlightingPass? {
+        return (file as? KtFile)?.let { KotlinIndentGuidePass(it.project, editor, it) }
     }
 
     override fun isEnabled(state: BetterBracketsState): Boolean = state.isKotlinEnabled
 
     override fun findBraceMatch(element: PsiElement, state: BetterBracketsState): BraceMatch? {
+        if (element.firstChild != null) return null
+        val len = element.textLength
+        if (len != 1 && (len != 2 || !element.textMatches("\${"))) return null
         if (!isEnabled(state)) return null
 
         val tokenType: IElementType = element.node?.elementType ?: return null

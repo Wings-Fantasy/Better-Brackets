@@ -2,7 +2,9 @@ package com.hxshijie.betterBrackets.support.sql
 
 import com.hxshijie.betterBrackets.core.BraceMatch
 import com.hxshijie.betterBrackets.core.BracePairProvider
+import com.hxshijie.betterBrackets.core.highlighter.IndentGuidePassSpec
 import com.hxshijie.betterBrackets.settings.BetterBracketsState
+import com.intellij.codeHighlighting.TextEditorHighlightingPass
 import com.intellij.lang.Language
 import com.intellij.openapi.editor.Editor
 import com.intellij.psi.PsiComment
@@ -25,15 +27,16 @@ class SqlBraceSupport : BracePairProvider {
 
     override fun isSupported(file: PsiFile): Boolean = isSqlFile(file)
 
-    override fun applyPreviewExtras(editor: Editor, psiFile: PsiFile, state: BetterBracketsState) {
-        if (isSqlFile(psiFile)) {
-            SqlIndentGuidePass.applyForPreview(editor, psiFile, state)
-        }
+    override fun getIndentGuidePassSpec(): IndentGuidePassSpec = SqlIndentGuidePass
+
+    override fun createIndentGuidePass(file: PsiFile, editor: Editor): TextEditorHighlightingPass? {
+        return if (isSupported(file)) SqlIndentGuidePass(file.project, editor, file) else null
     }
 
     override fun isEnabled(state: BetterBracketsState): Boolean = state.isSqlEnabled
 
     override fun findBraceMatch(element: PsiElement, state: BetterBracketsState): BraceMatch? {
+        if (element.firstChild != null || element.textLength != 1) return null
         if (!isEnabled(state)) return null
 
         val bracketType = getBracketType(element) ?: return null
@@ -90,6 +93,7 @@ class SqlBraceSupport : BracePairProvider {
         }
 
         fun getBracketType(element: PsiElement): BracketType? {
+            if (element.firstChild != null || element.textLength != 1 || element is PsiComment) return null
             return if (isLeftParen(element) || isRightParen(element)) {
                 BracketType.PARENTHESES
             } else {
@@ -98,8 +102,8 @@ class SqlBraceSupport : BracePairProvider {
         }
 
         fun isLeftParen(element: PsiElement): Boolean {
-            if (element.firstChild != null || element is PsiComment) return false
-            if (element.text != "(") return false
+            if (element.firstChild != null || element.textLength != 1 || element is PsiComment) return false
+            if (!element.textMatches("(")) return false
 
             val tokenType = element.node?.elementType ?: return false
             val tokenLang = tokenType.language
@@ -113,8 +117,8 @@ class SqlBraceSupport : BracePairProvider {
         }
 
         fun isRightParen(element: PsiElement): Boolean {
-            if (element.firstChild != null || element is PsiComment) return false
-            if (element.text != ")") return false
+            if (element.firstChild != null || element.textLength != 1 || element is PsiComment) return false
+            if (!element.textMatches(")")) return false
 
             val tokenType = element.node?.elementType ?: return false
             val tokenLang = tokenType.language

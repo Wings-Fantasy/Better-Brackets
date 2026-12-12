@@ -2,7 +2,9 @@ package com.hxshijie.betterBrackets.support.go
 
 import com.hxshijie.betterBrackets.core.BraceMatch
 import com.hxshijie.betterBrackets.core.BracePairProvider
+import com.hxshijie.betterBrackets.core.highlighter.IndentGuidePassSpec
 import com.hxshijie.betterBrackets.settings.BetterBracketsState
+import com.intellij.codeHighlighting.TextEditorHighlightingPass
 import com.intellij.lang.Language
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.util.TextRange
@@ -33,15 +35,16 @@ class GoBraceSupport : BracePairProvider {
 
     override fun isSupported(file: PsiFile): Boolean = isGoFile(file)
 
-    override fun applyPreviewExtras(editor: Editor, psiFile: PsiFile, state: BetterBracketsState) {
-        if (isGoFile(psiFile)) {
-            GoIndentGuidePass.applyForPreview(editor, psiFile, state)
-        }
+    override fun getIndentGuidePassSpec(): IndentGuidePassSpec = GoIndentGuidePass
+
+    override fun createIndentGuidePass(file: PsiFile, editor: Editor): TextEditorHighlightingPass? {
+        return if (isSupported(file)) GoIndentGuidePass(file.project, editor, file) else null
     }
 
     override fun isEnabled(state: BetterBracketsState): Boolean = state.isGoEnabled
 
     override fun findBraceMatch(element: PsiElement, state: BetterBracketsState): BraceMatch? {
+        if (element.firstChild != null || element.textLength != 1) return null
         if (!isEnabled(state)) return null
 
         val bracketType = getBracketType(element) ?: return null
@@ -114,7 +117,7 @@ class GoBraceSupport : BracePairProvider {
         }
 
         fun getBracketType(element: PsiElement): BracketType? {
-            if (element.firstChild != null || element is PsiComment) return null
+            if (element.firstChild != null || element.textLength != 1 || element is PsiComment) return null
             val tokenType = element.node?.elementType ?: return null
             val tokenLang = tokenType.language
             if (tokenLang != Language.ANY && !isGoLanguage(tokenLang)) return null

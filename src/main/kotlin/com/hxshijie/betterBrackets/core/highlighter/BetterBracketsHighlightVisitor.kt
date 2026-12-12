@@ -8,8 +8,10 @@ import com.intellij.codeInsight.daemon.impl.HighlightInfo
 import com.intellij.codeInsight.daemon.impl.HighlightInfoType
 import com.intellij.codeInsight.daemon.impl.HighlightVisitor
 import com.intellij.codeInsight.daemon.impl.analysis.HighlightInfoHolder
+import com.intellij.psi.PsiComment
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
+import com.intellij.psi.PsiWhiteSpace
 
 /**
  * 括号高亮访问器。
@@ -18,6 +20,7 @@ class BetterBracketsHighlightVisitor : HighlightVisitor {
 
     private var holder: HighlightInfoHolder? = null
     private var activeProvider: BracePairProvider? = null
+    private var activeState: BetterBracketsState? = null
 
     private fun findProvider(file: PsiFile): BracePairProvider? {
         return BracePairProvider.braceSupportExtensionPoint.extensionList.firstOrNull { it.isSupported(file) }
@@ -39,12 +42,14 @@ class BetterBracketsHighlightVisitor : HighlightVisitor {
         if (provider != null && provider.isEnabled(state)) {
             this.holder = holder
             this.activeProvider = provider
+            this.activeState = state
         }
         try {
             action.run()
         } finally {
             this.holder = null
             this.activeProvider = null
+            this.activeState = null
         }
         return true
     }
@@ -52,8 +57,10 @@ class BetterBracketsHighlightVisitor : HighlightVisitor {
     override fun visit(element: PsiElement) {
         val currentHolder = holder ?: return
         val provider = activeProvider ?: return
+        val state = activeState ?: return
 
-        val state = BetterBracketsState.instance
+        if (element is PsiWhiteSpace || element is PsiComment || element.textLength == 0) return
+
         val match = provider.findBraceMatch(element, state) ?: return
 
         val attributes = ColorCalculator.getTextAttributes(match.depth, match.colors)

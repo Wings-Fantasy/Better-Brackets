@@ -2,7 +2,9 @@ package com.hxshijie.betterBrackets.support.yaml
 
 import com.hxshijie.betterBrackets.core.BraceMatch
 import com.hxshijie.betterBrackets.core.BracePairProvider
+import com.hxshijie.betterBrackets.core.highlighter.IndentGuidePassSpec
 import com.hxshijie.betterBrackets.settings.BetterBracketsState
+import com.intellij.codeHighlighting.TextEditorHighlightingPass
 import com.intellij.openapi.editor.Editor
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
@@ -27,15 +29,16 @@ class YamlBraceSupport : BracePairProvider {
 
     override fun isSupported(file: PsiFile): Boolean = file is YAMLFile
 
-    override fun applyPreviewExtras(editor: Editor, psiFile: PsiFile, state: BetterBracketsState) {
-        if (psiFile is YAMLFile) {
-            YamlIndentGuidePass.applyForPreview(editor, psiFile, state)
-        }
+    override fun getIndentGuidePassSpec(): IndentGuidePassSpec = YamlIndentGuidePass
+
+    override fun createIndentGuidePass(file: PsiFile, editor: Editor): TextEditorHighlightingPass? {
+        return (file as? YAMLFile)?.let { YamlIndentGuidePass(it.project, editor, it) }
     }
 
     override fun isEnabled(state: BetterBracketsState): Boolean = state.isYamlEnabled
 
     override fun findBraceMatch(element: PsiElement, state: BetterBracketsState): BraceMatch? {
+        if (element.firstChild != null || element.textLength != 1) return null
         if (!isEnabled(state)) return null
 
         val tokenType: IElementType = element.node?.elementType ?: return null
