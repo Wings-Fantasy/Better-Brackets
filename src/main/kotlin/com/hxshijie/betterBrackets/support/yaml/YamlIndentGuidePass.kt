@@ -10,12 +10,15 @@ import com.intellij.openapi.editor.ex.util.EditorUtil
 import com.intellij.openapi.progress.ProgressIndicator
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.TextRange
+import com.intellij.psi.PsiComment
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiRecursiveElementWalkingVisitor
+import com.intellij.psi.PsiWhiteSpace
 import org.jetbrains.yaml.YAMLTokenTypes
 import org.jetbrains.yaml.psi.YAMLFile
 import org.jetbrains.yaml.psi.YAMLKeyValue
+import org.jetbrains.yaml.psi.YAMLScalar
 import org.jetbrains.yaml.psi.YAMLSequenceItem
 
 /**
@@ -78,6 +81,14 @@ class YamlIndentGuidePass(
             psiFile.accept(object : PsiRecursiveElementWalkingVisitor() {
                 override fun visitElement(element: PsiElement) {
                     progress?.checkCanceled()
+
+                    if (element.firstChild == null ||
+                        element is PsiComment ||
+                        element is PsiWhiteSpace ||
+                        element is YAMLScalar
+                    ) {
+                        return
+                    }
 
                     if (element is YAMLKeyValue) {
                         val key = element.key

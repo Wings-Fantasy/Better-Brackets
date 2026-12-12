@@ -17,11 +17,14 @@ import com.intellij.openapi.editor.ex.util.EditorUtil
 import com.intellij.openapi.progress.ProgressIndicator
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.TextRange
+import com.intellij.psi.PsiComment
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiRecursiveElementWalkingVisitor
+import com.intellij.psi.PsiWhiteSpace
 import com.intellij.psi.css.CssAtRule
 import com.intellij.psi.css.CssBlock
+import com.intellij.psi.css.CssElement
 import com.intellij.psi.css.impl.CssElementTypes
 import com.intellij.psi.xml.XmlTag
 import com.intellij.xml.util.XmlTagUtil
@@ -92,6 +95,10 @@ class VueIndentGuidePass(
                 override fun visitElement(element: PsiElement) {
                     progress?.checkCanceled()
 
+                    if (element.firstChild == null || element is PsiComment || element is PsiWhiteSpace) {
+                        return
+                    }
+
                     if (element is XmlTag) {
                         val startTagRange = XmlTagUtil.getStartTagRange(element)
                         val endTagRange = XmlTagUtil.getEndTagRange(element)
@@ -133,74 +140,74 @@ class VueIndentGuidePass(
                                 }
                             }
                         }
-                    }
+                    } else if (element is JSElement) {
+                        val jsBraces = findJsBraces(element)
+                        if (jsBraces != null) {
+                            val (lBrace, rBrace) = jsBraces
+                            val startOffset = lBrace.textOffset
+                            val endOffset = rBrace.textRange.endOffset
+                            val startLine = document.getLineNumber(startOffset)
+                            val endLine = document.getLineNumber(rBrace.textOffset)
 
-                    val jsBraces = findJsBraces(element)
-                    if (jsBraces != null) {
-                        val (lBrace, rBrace) = jsBraces
-                        val startOffset = lBrace.textOffset
-                        val endOffset = rBrace.textRange.endOffset
-                        val startLine = document.getLineNumber(startOffset)
-                        val endLine = document.getLineNumber(rBrace.textOffset)
+                            val offset = VueBraceSupport.getTagDepthOffset(lBrace)
+                            val depth = JsBraceSupport.calculateAstDepth(lBrace) + offset
+                            val color = getColorForDepth(depth, jsColors)
 
-                        val offset = VueBraceSupport.getTagDepthOffset(lBrace)
-                        val depth = JsBraceSupport.calculateAstDepth(lBrace) + offset
-                        val color = getColorForDepth(depth, jsColors)
+                            if (isScopeEnabled && startOffset < endOffset) {
+                                scopeInfos.add(ScopeInfo(TextRange(startOffset, endOffset), color))
+                            }
 
-                        if (isScopeEnabled && startOffset < endOffset) {
-                            scopeInfos.add(ScopeInfo(TextRange(startOffset, endOffset), color))
-                        }
+                            if (isIndentEnabled && startLine + 1 < endLine) {
+                                val declarationLine = findJsDeclarationLine(element, lBrace, document)
+                                val hostIndent = getLineIndentColumn(document, declarationLine, tabSize)
+                                val lBraceIndent = getLineIndentColumn(document, startLine, tabSize)
+                                val indentColumn = minOf(hostIndent, lBraceIndent)
 
-                        if (isIndentEnabled && startLine + 1 < endLine) {
-                            val declarationLine = findJsDeclarationLine(element, lBrace, document)
-                            val hostIndent = getLineIndentColumn(document, declarationLine, tabSize)
-                            val lBraceIndent = getLineIndentColumn(document, startLine, tabSize)
-                            val indentColumn = minOf(hostIndent, lBraceIndent)
-
-                            val key = Triple(startLine, endLine, indentColumn)
-                            if (seenBlocks.add(key)) {
-                                val descriptor = IndentGuideDescriptor(indentColumn, startLine, endLine)
-                                val textRange = TextRange(
-                                    document.getLineStartOffset(startLine),
-                                    document.getLineEndOffset(endLine)
-                                )
-                                descriptors.add(descriptor)
-                                lineInfos.add(IndentLineInfo(textRange, descriptor, color))
+                                val key = Triple(startLine, endLine, indentColumn)
+                                if (seenBlocks.add(key)) {
+                                    val descriptor = IndentGuideDescriptor(indentColumn, startLine, endLine)
+                                    val textRange = TextRange(
+                                        document.getLineStartOffset(startLine),
+                                        document.getLineEndOffset(endLine)
+                                    )
+                                    descriptors.add(descriptor)
+                                    lineInfos.add(IndentLineInfo(textRange, descriptor, color))
+                                }
                             }
                         }
-                    }
+                    } else if (element is CssElement) {
+                        val cssBraces = findCssBraces(element)
+                        if (cssBraces != null) {
+                            val (lBrace, rBrace) = cssBraces
+                            val startOffset = lBrace.textOffset
+                            val endOffset = rBrace.textRange.endOffset
+                            val startLine = document.getLineNumber(startOffset)
+                            val endLine = document.getLineNumber(rBrace.textOffset)
 
-                    val cssBraces = findCssBraces(element)
-                    if (cssBraces != null) {
-                        val (lBrace, rBrace) = cssBraces
-                        val startOffset = lBrace.textOffset
-                        val endOffset = rBrace.textRange.endOffset
-                        val startLine = document.getLineNumber(startOffset)
-                        val endLine = document.getLineNumber(rBrace.textOffset)
+                            val offset = VueBraceSupport.getTagDepthOffset(lBrace)
+                            val depth = CssBraceSupport.calculateAstDepth(lBrace) + offset
+                            val color = getColorForDepth(depth, cssColors)
 
-                        val offset = VueBraceSupport.getTagDepthOffset(lBrace)
-                        val depth = CssBraceSupport.calculateAstDepth(lBrace) + offset
-                        val color = getColorForDepth(depth, cssColors)
+                            if (isScopeEnabled && startOffset < endOffset) {
+                                scopeInfos.add(ScopeInfo(TextRange(startOffset, endOffset), color))
+                            }
 
-                        if (isScopeEnabled && startOffset < endOffset) {
-                            scopeInfos.add(ScopeInfo(TextRange(startOffset, endOffset), color))
-                        }
+                            if (isIndentEnabled && startLine + 1 < endLine) {
+                                val declarationLine = findCssDeclarationLine(element, lBrace, document)
+                                val hostIndent = getLineIndentColumn(document, declarationLine, tabSize)
+                                val lBraceIndent = getLineIndentColumn(document, startLine, tabSize)
+                                val indentColumn = minOf(hostIndent, lBraceIndent)
 
-                        if (isIndentEnabled && startLine + 1 < endLine) {
-                            val declarationLine = findCssDeclarationLine(element, lBrace, document)
-                            val hostIndent = getLineIndentColumn(document, declarationLine, tabSize)
-                            val lBraceIndent = getLineIndentColumn(document, startLine, tabSize)
-                            val indentColumn = minOf(hostIndent, lBraceIndent)
-
-                            val key = Triple(startLine, endLine, indentColumn)
-                            if (seenBlocks.add(key)) {
-                                val descriptor = IndentGuideDescriptor(indentColumn, startLine, endLine)
-                                val textRange = TextRange(
-                                    document.getLineStartOffset(startLine),
-                                    document.getLineEndOffset(endLine)
-                                )
-                                descriptors.add(descriptor)
-                                lineInfos.add(IndentLineInfo(textRange, descriptor, color))
+                                val key = Triple(startLine, endLine, indentColumn)
+                                if (seenBlocks.add(key)) {
+                                    val descriptor = IndentGuideDescriptor(indentColumn, startLine, endLine)
+                                    val textRange = TextRange(
+                                        document.getLineStartOffset(startLine),
+                                        document.getLineEndOffset(endLine)
+                                    )
+                                    descriptors.add(descriptor)
+                                    lineInfos.add(IndentLineInfo(textRange, descriptor, color))
+                                }
                             }
                         }
                     }

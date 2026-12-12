@@ -36,9 +36,12 @@ class VueBraceSupport : BracePairProvider {
     override fun isEnabled(state: BetterBracketsState): Boolean = state.isVueEnabled
 
     override fun findBraceMatch(element: PsiElement, state: BetterBracketsState): BraceMatch? {
+        if (element.firstChild != null) return null
+        val len = element.textLength
+        if (len == 0) return null
         if (!isEnabled(state)) return null
 
-        if (isInterpolationToken(element)) {
+        if (len == 2 && isInterpolationToken(element)) {
             if (!state.isVueInterpolationEnabled) return null
             val color = state.vueInterpolationColor.ifBlank { "#B4960A" }
             return BraceMatch(0, listOf(color))
@@ -46,6 +49,8 @@ class VueBraceSupport : BracePairProvider {
 
         val match = htmlSupport.findBraceMatch(element, state)
         if (match != null) return match
+
+        if (len != 1) return null
 
         val jsMatch = jsSupport.findBraceMatch(element, state)
         if (jsMatch != null) {
@@ -111,12 +116,12 @@ class VueBraceSupport : BracePairProvider {
         }
 
         private fun isInterpolationToken(element: PsiElement): Boolean {
+            if (element.firstChild != null || element.textLength != 2) return false
             val tokenName = element.node?.elementType?.toString() ?: ""
             if (tokenName == "INTERPOLATION_START" || tokenName == "INTERPOLATION_END") {
                 return true
             }
-            val text = element.text
-            return text == "{{" || text == "}}"
+            return element.textMatches("{{") || element.textMatches("}}")
         }
     }
 }

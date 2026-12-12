@@ -36,6 +36,7 @@ class PythonBraceSupport : BracePairProvider {
     override fun isEnabled(state: BetterBracketsState): Boolean = state.isPythonEnabled
 
     override fun findBraceMatch(element: PsiElement, state: BetterBracketsState): BraceMatch? {
+        if (element.firstChild != null || element.textLength != 1) return null
         if (!isEnabled(state)) return null
 
         val bracketType = getBracketType(element) ?: return null
@@ -86,7 +87,7 @@ class PythonBraceSupport : BracePairProvider {
         }
 
         fun getBracketType(element: PsiElement): BracketType? {
-            if (element.firstChild != null) return null
+            if (element.firstChild != null || element.textLength != 1) return null
             val tokenType = element.node?.elementType?.toString() ?: return null
             val text = element.text
 

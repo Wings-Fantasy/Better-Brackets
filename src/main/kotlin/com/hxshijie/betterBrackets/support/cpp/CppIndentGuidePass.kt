@@ -11,9 +11,11 @@ import com.intellij.openapi.editor.ex.util.EditorUtil
 import com.intellij.openapi.progress.ProgressIndicator
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.TextRange
+import com.intellij.psi.PsiComment
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiRecursiveElementWalkingVisitor
+import com.intellij.psi.PsiWhiteSpace
 
 /**
  * C/C++ 语言代码分析高亮 Pass（包含垂直缩进引导线与当前作用域高亮）。
@@ -74,7 +76,19 @@ class CppIndentGuidePass(
                 override fun visitElement(element: PsiElement) {
                     progress?.checkCanceled()
 
-                    val braces = findBlockBraces(element)
+                    if (element.firstChild == null || element is PsiComment || element is PsiWhiteSpace) {
+                        return
+                    }
+
+                    val simpleName = element.javaClass.simpleName
+                    if (simpleName.contains("Comment", ignoreCase = true) ||
+                        simpleName.contains("StringLiteral", ignoreCase = true) ||
+                        simpleName.contains("IncludeDirective", ignoreCase = true)
+                    ) {
+                        return
+                    }
+
+                    val braces = findBlockBraces(element, simpleName)
                     if (braces != null) {
                         val (lBrace, rBrace) = braces
                         val startOffset = lBrace.textOffset
@@ -136,8 +150,7 @@ class CppIndentGuidePass(
             return CollectResult(descriptors, lineInfos, scopeInfos, stamp = stamp)
         }
 
-        private fun findBlockBraces(element: PsiElement): Pair<PsiElement, PsiElement>? {
-            val simpleName = element.javaClass.simpleName
+        private fun findBlockBraces(element: PsiElement, simpleName: String = element.javaClass.simpleName): Pair<PsiElement, PsiElement>? {
             val elementTypeStr = element.node?.elementType?.toString() ?: ""
 
             if (CppSupportUtil.isStatementOrDefinitionContainer(simpleName, elementTypeStr)) {
@@ -149,7 +162,7 @@ class CppIndentGuidePass(
 
             var child: PsiElement? = element.firstChild
             while (child != null) {
-                if (child.text == "{") {
+                if (child.textLength == 1 && child.textMatches("{")) {
                     lBrace = child
                     break
                 }
@@ -158,7 +171,7 @@ class CppIndentGuidePass(
 
             child = element.lastChild
             while (child != null) {
-                if (child.text == "}") {
+                if (child.textLength == 1 && child.textMatches("}")) {
                     rBrace = child
                     break
                 }
@@ -168,22 +181,47 @@ class CppIndentGuidePass(
             return if (lBrace != null && rBrace != null) Pair(lBrace, rBrace) else null
         }
 
+        private fun startsWithKeywordAt(chars: CharSequence, offset: Int, keyword: String): Boolean {
+            if (offset < 0 || offset + keyword.length > chars.length) return false
+            for (i in keyword.indices) {
+                if (chars[offset + i] != keyword[i]) return false
+            }
+            return true
+        }
+
+        private fun isBlankElement(element: PsiElement, chars: CharSequence): Boolean {
+            if (element is PsiWhiteSpace) return true
+            val range = element.textRange ?: return true
+            val start = maxOf(0, range.startOffset)
+            val end = minOf(chars.length, range.endOffset)
+            for (i in start until end) {
+                if (!chars[i].isWhitespace()) return false
+            }
+            return true
+        }
+
         private fun findDeclarationLine(element: PsiElement, lBrace: PsiElement, document: Document): Int {
             val lBraceLine = document.getLineNumber(lBrace.textOffset)
+            val chars = document.charsSequence
 
-            val elemStartLine = document.getLineNumber(element.textRange.startOffset)
+            val elemStartOffset = element.textRange.startOffset
+            val elemStartLine = document.getLineNumber(elemStartOffset)
             if (elemStartLine <= lBraceLine && (lBraceLine - elemStartLine) in 0..15) {
-                val elemText = element.text
-                if (elemText.startsWith("class") || elemText.startsWith("struct") ||
-                    elemText.startsWith("namespace") || elemText.startsWith("enum") ||
-                    elemText.startsWith("template")
+                if (startsWithKeywordAt(chars, elemStartOffset, "class") ||
+                    startsWithKeywordAt(chars, elemStartOffset, "struct") ||
+                    startsWithKeywordAt(chars, elemStartOffset, "namespace") ||
+                    startsWithKeywordAt(chars, elemStartOffset, "enum") ||
+                    startsWithKeywordAt(chars, elemStartOffset, "template")
                 ) {
                     return elemStartLine
                 }
             }
 
             var prev = element.prevSibling
-            while (prev != null && (prev.text.isBlank() || prev.javaClass.simpleName.contains("Comment", ignoreCase = true))) {
+            while (prev != null && (prev is PsiComment ||
+                    prev.javaClass.simpleName.contains("Comment", ignoreCase = true) ||
+                    isBlankElement(prev, chars))
+            ) {
                 prev = prev.prevSibling
             }
             if (prev != null) {
@@ -210,7 +248,7 @@ class CppIndentGuidePass(
                 val prevLine = scanLine - 1
                 val lineStart = document.getLineStartOffset(prevLine)
                 val lineEnd = document.getLineEndOffset(prevLine)
-                val lineText = document.charsSequence.subSequence(lineStart, lineEnd).toString().trim()
+                val lineText = chars.subSequence(lineStart, lineEnd).toString().trim()
                 if (lineText.isEmpty() || lineText.startsWith("//") || lineText.startsWith("/*") || lineText.endsWith("*/")) {
                     break
                 }

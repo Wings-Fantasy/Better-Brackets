@@ -11,9 +11,11 @@ import com.intellij.openapi.editor.ex.util.EditorUtil
 import com.intellij.openapi.progress.ProgressIndicator
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.TextRange
+import com.intellij.psi.PsiComment
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiRecursiveElementWalkingVisitor
+import com.intellij.psi.PsiWhiteSpace
 import com.intellij.psi.css.CssAtRule
 import com.intellij.psi.css.CssBlock
 import com.intellij.psi.css.CssFile
@@ -73,6 +75,9 @@ class CssIndentGuidePass(
             psiFile.accept(object : PsiRecursiveElementWalkingVisitor() {
                 override fun visitElement(element: PsiElement) {
                     progress?.checkCanceled()
+                    if (element.firstChild == null || element is PsiComment || element is PsiWhiteSpace) {
+                        return
+                    }
 
                     val braces = findBraces(element)
                     if (braces != null) {

@@ -6,6 +6,7 @@ import com.hxshijie.betterBrackets.settings.BetterBracketsState
 import com.intellij.json.JsonElementTypes
 import com.intellij.json.psi.JsonArray
 import com.intellij.json.psi.JsonFile
+import com.intellij.json.psi.JsonLiteral
 import com.intellij.json.psi.JsonObject
 import com.intellij.json.psi.JsonProperty
 import com.intellij.openapi.editor.Document
@@ -16,9 +17,11 @@ import com.intellij.openapi.editor.ex.util.EditorUtil
 import com.intellij.openapi.progress.ProgressIndicator
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.TextRange
+import com.intellij.psi.PsiComment
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiRecursiveElementWalkingVisitor
+import com.intellij.psi.PsiWhiteSpace
 
 /**
  * JSON 语言代码分析高亮 Pass（包含垂直缩进引导线与当前作用域高亮）。
@@ -78,80 +81,85 @@ class JsonIndentGuidePass(
                 override fun visitElement(element: PsiElement) {
                     progress?.checkCanceled()
 
-                    val node = element.node
-                    if (node != null) {
-                        if (element is JsonObject) {
-                            val lBrace = node.findChildByType(JsonElementTypes.L_CURLY)
-                            val rBrace = node.findChildByType(JsonElementTypes.R_CURLY)
-                            if (lBrace != null && rBrace != null) {
-                                val startOffset = lBrace.startOffset
-                                val endOffset = rBrace.startOffset + rBrace.textLength
-                                val startLine = document.getLineNumber(startOffset)
-                                val endLine = document.getLineNumber(rBrace.startOffset)
-                                val depth = JsonBraceSupport.calculateAstDepth(lBrace.psi)
-                                val color = getColorForDepth(depth, curlyColors)
+                    if (element.firstChild == null ||
+                        element is PsiComment ||
+                        element is PsiWhiteSpace ||
+                        element is JsonLiteral
+                    ) {
+                        return
+                    }
 
-                                if (isScopeEnabled && startOffset < endOffset) {
-                                    val range = TextRange(startOffset, endOffset)
-                                    if (seenScopes.add(Pair(range.startOffset, range.endOffset))) {
-                                        scopeInfos.add(ScopeInfo(range, color))
-                                    }
+                    if (element is JsonObject) {
+                        val node = element.node
+                        val lBrace = node?.findChildByType(JsonElementTypes.L_CURLY)
+                        val rBrace = node?.findChildByType(JsonElementTypes.R_CURLY)
+                        if (lBrace != null && rBrace != null) {
+                            val startOffset = lBrace.startOffset
+                            val endOffset = rBrace.startOffset + rBrace.textLength
+                            val startLine = document.getLineNumber(startOffset)
+                            val endLine = document.getLineNumber(rBrace.startOffset)
+                            val depth = JsonBraceSupport.calculateAstDepth(lBrace.psi)
+                            val color = getColorForDepth(depth, curlyColors)
+
+                            if (isScopeEnabled && startOffset < endOffset) {
+                                val range = TextRange(startOffset, endOffset)
+                                if (seenScopes.add(Pair(range.startOffset, range.endOffset))) {
+                                    scopeInfos.add(ScopeInfo(range, color))
                                 }
+                            }
 
-                                if (isIndentEnabled && startLine + 1 < endLine) {
-                                    val declarationLine = findDeclarationLine(element, document)
-                                    val hostIndent = getLineIndentColumn(document, declarationLine, tabSize)
-                                    val lBraceIndent = getLineIndentColumn(document, startLine, tabSize)
-                                    val indentColumn = minOf(hostIndent, lBraceIndent)
+                            if (isIndentEnabled && startLine + 1 < endLine) {
+                                val declarationLine = findDeclarationLine(element, document)
+                                val hostIndent = getLineIndentColumn(document, declarationLine, tabSize)
+                                val lBraceIndent = getLineIndentColumn(document, startLine, tabSize)
+                                val indentColumn = minOf(hostIndent, lBraceIndent)
 
-                                    val blockKey = Triple(startLine, endLine, indentColumn)
-                                    if (seenBlocks.add(blockKey)) {
-                                        val descriptor = IndentGuideDescriptor(indentColumn, startLine, endLine)
-                                        val textRange = TextRange(
-                                            document.getLineStartOffset(startLine),
-                                            document.getLineEndOffset(endLine)
-                                        )
-                                        descriptors.add(descriptor)
-                                        lineInfos.add(IndentLineInfo(textRange, descriptor, color))
-                                    }
+                                val blockKey = Triple(startLine, endLine, indentColumn)
+                                if (seenBlocks.add(blockKey)) {
+                                    val descriptor = IndentGuideDescriptor(indentColumn, startLine, endLine)
+                                    val textRange = TextRange(
+                                        document.getLineStartOffset(startLine),
+                                        document.getLineEndOffset(endLine)
+                                    )
+                                    descriptors.add(descriptor)
+                                    lineInfos.add(IndentLineInfo(textRange, descriptor, color))
                                 }
                             }
                         }
+                    } else if (element is JsonArray) {
+                        val node = element.node
+                        val lBracket = node?.findChildByType(JsonElementTypes.L_BRACKET)
+                        val rBracket = node?.findChildByType(JsonElementTypes.R_BRACKET)
+                        if (lBracket != null && rBracket != null) {
+                            val startOffset = lBracket.startOffset
+                            val endOffset = rBracket.startOffset + rBracket.textLength
+                            val startLine = document.getLineNumber(startOffset)
+                            val endLine = document.getLineNumber(rBracket.startOffset)
+                            val depth = JsonBraceSupport.calculateAstDepth(lBracket.psi)
+                            val color = getColorForDepth(depth, squareColors)
 
-                        if (element is JsonArray) {
-                            val lBracket = node.findChildByType(JsonElementTypes.L_BRACKET)
-                            val rBracket = node.findChildByType(JsonElementTypes.R_BRACKET)
-                            if (lBracket != null && rBracket != null) {
-                                val startOffset = lBracket.startOffset
-                                val endOffset = rBracket.startOffset + rBracket.textLength
-                                val startLine = document.getLineNumber(startOffset)
-                                val endLine = document.getLineNumber(rBracket.startOffset)
-                                val depth = JsonBraceSupport.calculateAstDepth(lBracket.psi)
-                                val color = getColorForDepth(depth, squareColors)
-
-                                if (isScopeEnabled && startOffset < endOffset) {
-                                    val range = TextRange(startOffset, endOffset)
-                                    if (seenScopes.add(Pair(range.startOffset, range.endOffset))) {
-                                        scopeInfos.add(ScopeInfo(range, color))
-                                    }
+                            if (isScopeEnabled && startOffset < endOffset) {
+                                val range = TextRange(startOffset, endOffset)
+                                if (seenScopes.add(Pair(range.startOffset, range.endOffset))) {
+                                    scopeInfos.add(ScopeInfo(range, color))
                                 }
+                            }
 
-                                if (isIndentEnabled && startLine + 1 < endLine) {
-                                    val declarationLine = findDeclarationLine(element, document)
-                                    val hostIndent = getLineIndentColumn(document, declarationLine, tabSize)
-                                    val lBracketIndent = getLineIndentColumn(document, startLine, tabSize)
-                                    val indentColumn = minOf(hostIndent, lBracketIndent)
+                            if (isIndentEnabled && startLine + 1 < endLine) {
+                                val declarationLine = findDeclarationLine(element, document)
+                                val hostIndent = getLineIndentColumn(document, declarationLine, tabSize)
+                                val lBracketIndent = getLineIndentColumn(document, startLine, tabSize)
+                                val indentColumn = minOf(hostIndent, lBracketIndent)
 
-                                    val blockKey = Triple(startLine, endLine, indentColumn)
-                                    if (seenBlocks.add(blockKey)) {
-                                        val descriptor = IndentGuideDescriptor(indentColumn, startLine, endLine)
-                                        val textRange = TextRange(
-                                            document.getLineStartOffset(startLine),
-                                            document.getLineEndOffset(endLine)
-                                        )
-                                        descriptors.add(descriptor)
-                                        lineInfos.add(IndentLineInfo(textRange, descriptor, color))
-                                    }
+                                val blockKey = Triple(startLine, endLine, indentColumn)
+                                if (seenBlocks.add(blockKey)) {
+                                    val descriptor = IndentGuideDescriptor(indentColumn, startLine, endLine)
+                                    val textRange = TextRange(
+                                        document.getLineStartOffset(startLine),
+                                        document.getLineEndOffset(endLine)
+                                    )
+                                    descriptors.add(descriptor)
+                                    lineInfos.add(IndentLineInfo(textRange, descriptor, color))
                                 }
                             }
                         }

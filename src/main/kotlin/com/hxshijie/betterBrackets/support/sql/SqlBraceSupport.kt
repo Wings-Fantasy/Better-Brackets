@@ -36,6 +36,7 @@ class SqlBraceSupport : BracePairProvider {
     override fun isEnabled(state: BetterBracketsState): Boolean = state.isSqlEnabled
 
     override fun findBraceMatch(element: PsiElement, state: BetterBracketsState): BraceMatch? {
+        if (element.firstChild != null || element.textLength != 1) return null
         if (!isEnabled(state)) return null
 
         val bracketType = getBracketType(element) ?: return null
@@ -92,6 +93,7 @@ class SqlBraceSupport : BracePairProvider {
         }
 
         fun getBracketType(element: PsiElement): BracketType? {
+            if (element.firstChild != null || element.textLength != 1 || element is PsiComment) return null
             return if (isLeftParen(element) || isRightParen(element)) {
                 BracketType.PARENTHESES
             } else {
@@ -100,8 +102,8 @@ class SqlBraceSupport : BracePairProvider {
         }
 
         fun isLeftParen(element: PsiElement): Boolean {
-            if (element.firstChild != null || element is PsiComment) return false
-            if (element.text != "(") return false
+            if (element.firstChild != null || element.textLength != 1 || element is PsiComment) return false
+            if (!element.textMatches("(")) return false
 
             val tokenType = element.node?.elementType ?: return false
             val tokenLang = tokenType.language
@@ -115,8 +117,8 @@ class SqlBraceSupport : BracePairProvider {
         }
 
         fun isRightParen(element: PsiElement): Boolean {
-            if (element.firstChild != null || element is PsiComment) return false
-            if (element.text != ")") return false
+            if (element.firstChild != null || element.textLength != 1 || element is PsiComment) return false
+            if (!element.textMatches(")")) return false
 
             val tokenType = element.node?.elementType ?: return false
             val tokenLang = tokenType.language

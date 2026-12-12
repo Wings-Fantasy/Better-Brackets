@@ -14,9 +14,11 @@ import com.intellij.openapi.editor.ex.util.EditorUtil
 import com.intellij.openapi.progress.ProgressIndicator
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.TextRange
+import com.intellij.psi.PsiComment
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiRecursiveElementWalkingVisitor
+import com.intellij.psi.PsiWhiteSpace
 
 /**
  * JavaScript 语言代码分析高亮 Pass（包含垂直缩进引导线与当前作用域高亮）。
@@ -72,6 +74,10 @@ class JsIndentGuidePass(
             psiFile.accept(object : PsiRecursiveElementWalkingVisitor() {
                 override fun visitElement(element: PsiElement) {
                     progress?.checkCanceled()
+
+                    if (element.firstChild == null || element is PsiComment || element is PsiWhiteSpace) {
+                        return
+                    }
 
                     val braces = findBraces(element)
                     if (braces != null) {

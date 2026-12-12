@@ -38,8 +38,8 @@ class JavaBraceSupport : BracePairProvider {
     override fun isEnabled(state: BetterBracketsState): Boolean = state.isJavaEnabled
 
     override fun findBraceMatch(element: PsiElement, state: BetterBracketsState): BraceMatch? {
+        if (element !is PsiJavaToken || element.textLength != 1) return null
         if (!isEnabled(state)) return null
-        if (element !is PsiJavaToken) return null
 
         val tokenType: IElementType = element.tokenType
         val bracketType = getBracketType(element, tokenType) ?: return null

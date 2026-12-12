@@ -78,6 +78,10 @@ class PythonIndentGuidePass(
                 override fun visitElement(element: PsiElement) {
                     progress?.checkCanceled()
 
+                    if (element.firstChild == null || element is PsiComment || element is PsiWhiteSpace) {
+                        return
+                    }
+
                     if (isStatementBlock(element)) {
                         val headerNode = element.parent
                         if (headerNode != null && headerNode !is PsiFile) {

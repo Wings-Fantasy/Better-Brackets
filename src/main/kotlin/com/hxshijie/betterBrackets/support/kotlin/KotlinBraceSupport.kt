@@ -41,6 +41,9 @@ class KotlinBraceSupport : BracePairProvider {
     override fun isEnabled(state: BetterBracketsState): Boolean = state.isKotlinEnabled
 
     override fun findBraceMatch(element: PsiElement, state: BetterBracketsState): BraceMatch? {
+        if (element.firstChild != null) return null
+        val len = element.textLength
+        if (len != 1 && (len != 2 || !element.textMatches("\${"))) return null
         if (!isEnabled(state)) return null
 
         val tokenType: IElementType = element.node?.elementType ?: return null

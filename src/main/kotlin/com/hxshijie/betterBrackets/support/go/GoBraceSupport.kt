@@ -44,6 +44,7 @@ class GoBraceSupport : BracePairProvider {
     override fun isEnabled(state: BetterBracketsState): Boolean = state.isGoEnabled
 
     override fun findBraceMatch(element: PsiElement, state: BetterBracketsState): BraceMatch? {
+        if (element.firstChild != null || element.textLength != 1) return null
         if (!isEnabled(state)) return null
 
         val bracketType = getBracketType(element) ?: return null
@@ -116,7 +117,7 @@ class GoBraceSupport : BracePairProvider {
         }
 
         fun getBracketType(element: PsiElement): BracketType? {
-            if (element.firstChild != null || element is PsiComment) return null
+            if (element.firstChild != null || element.textLength != 1 || element is PsiComment) return null
             val tokenType = element.node?.elementType ?: return null
             val tokenLang = tokenType.language
             if (tokenLang != Language.ANY && !isGoLanguage(tokenLang)) return null

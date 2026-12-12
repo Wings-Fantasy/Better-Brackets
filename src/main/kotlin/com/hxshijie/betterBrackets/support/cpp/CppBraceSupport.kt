@@ -40,6 +40,7 @@ class CppBraceSupport : BracePairProvider {
     }
 
     override fun findBraceMatch(element: PsiElement, state: BetterBracketsState): BraceMatch? {
+        if (element.firstChild != null || element.textLength != 1) return null
         if (!isEnabled(state)) return null
 
         val bracketType = getBracketType(element) ?: return null
@@ -93,6 +94,7 @@ class CppBraceSupport : BracePairProvider {
         }
 
         private fun getBracketType(element: PsiElement): CppBracketType? {
+            if (element.firstChild != null || element.textLength != 1) return null
             return when (element.text) {
                 "(", ")" -> CppBracketType.PARENTHESES
                 "[", "]" -> CppBracketType.BRACKETS

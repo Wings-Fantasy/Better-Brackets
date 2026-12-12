@@ -68,6 +68,15 @@ class JavaIndentGuidePass(
                 override fun visitElement(element: PsiElement) {
                     progress?.checkCanceled()
 
+                    if (element.firstChild == null ||
+                        element is PsiComment ||
+                        element is PsiImportList ||
+                        element is PsiPackageStatement ||
+                        element is PsiLiteralExpression
+                    ) {
+                        return
+                    }
+
                     val braces = findBraces(element)
                     if (braces != null) {
                         val (lBrace, rBrace) = braces

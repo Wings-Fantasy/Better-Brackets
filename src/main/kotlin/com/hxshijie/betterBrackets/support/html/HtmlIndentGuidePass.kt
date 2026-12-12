@@ -10,11 +10,16 @@ import com.intellij.openapi.editor.ex.util.EditorUtil
 import com.intellij.openapi.progress.ProgressIndicator
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.TextRange
+import com.intellij.psi.PsiComment
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiRecursiveElementWalkingVisitor
+import com.intellij.psi.PsiWhiteSpace
+import com.intellij.psi.xml.XmlAttribute
+import com.intellij.psi.xml.XmlAttributeValue
 import com.intellij.psi.xml.XmlFile
 import com.intellij.psi.xml.XmlTag
+import com.intellij.psi.xml.XmlText
 import com.intellij.xml.util.XmlTagUtil
 
 /**
@@ -77,6 +82,16 @@ class HtmlIndentGuidePass(
             psiFile.accept(object : PsiRecursiveElementWalkingVisitor() {
                 override fun visitElement(element: PsiElement) {
                     progress?.checkCanceled()
+
+                    if (element.firstChild == null ||
+                        element is PsiComment ||
+                        element is PsiWhiteSpace ||
+                        element is XmlText ||
+                        element is XmlAttribute ||
+                        element is XmlAttributeValue
+                    ) {
+                        return
+                    }
 
                     if (element is XmlTag) {
                         val startTagRange = XmlTagUtil.getStartTagRange(element)
