@@ -32,6 +32,9 @@ class IndentGuideRenderer(
     val checkLineIndent: Boolean = true
 ) : CustomHighlighterRenderer {
 
+    @Suppress("OVERRIDE_DEPRECATION", "removal")
+    override fun isForeground(): Boolean = true
+
     override fun paint(editor: Editor, highlighter: RangeHighlighter, g: Graphics) {
         if (editor !is EditorEx) return
 

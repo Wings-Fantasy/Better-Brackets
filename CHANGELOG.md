@@ -4,6 +4,19 @@
 
 ## [Unreleased]
 
+## 0.3.1
+### Changed
+- **插件大幅瘦身与轻量化体验优化 (Significant Size Reduction & Lightweight Optimization)**
+  - 全面整合了各语言垂直缩进引导线、当前作用域高亮与设置预览的绘制逻辑，移除大量冗余实现，插件安装包体积显著缩减，加载与运行更加轻快省资源。
+  - 延续各语言支持按需加载的设计，在保持对 IntelliJ IDEA、PyCharm、GoLand、WebStorm、CLion 等多种 JetBrains IDE 无缝兼容的同时，提供更加一致、流畅的实时渲染与设置预览体验。
+- **大文件解析与高亮响应优化 (Large File Parsing & Highlighting Performance)**
+  - 对全语言的括号匹配、垂直缩进引导线及作用域高亮分析流程进行了深度剪枝优化，自动跳过空白、注释及无需处理的语法节点，减少不必要的内存分配与重复计算。
+  - 在保持原有视觉效果与语法解析准确度不变的前提下，进一步提升长文件与复杂嵌套代码编辑时的实时渲染流畅度。
+
+### Fixed
+- **跨行结构垂直缩进引导线遮挡修复 (Multiline Block Indent Guide Rendering Fix)**
+  - 修复在 XML、HTML 等语言中，当开始标签跨多行且闭合尖括号 `>` 与标签起始列对齐时，标签体内的彩色垂直缩进引导线被 IDE 原生灰色缩进线覆盖（常态下消失、激活态下变细）的问题，确保彩色缩进线在各类排版格式下均能完整、清晰地显示。
+
 ## 0.3.0
 ### Added
 - **Go 语言深度支持 (Go Language Support)**
