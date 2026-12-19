@@ -46,8 +46,15 @@ intellijPlatform {
             select {
                 types = listOf(IntelliJPlatformType.CLion)
                 channels = listOf(ProductRelease.Channel.RELEASE)
-                sinceBuild = "262"
-                untilBuild = "262.*"
+                sinceBuild = "263"
+                untilBuild = "263.*"
+            }
+
+            select {
+                types = listOf(IntelliJPlatformType.AndroidStudio)
+                channels = listOf(ProductRelease.Channel.RELEASE, ProductRelease.Channel.BETA, ProductRelease.Channel.CANARY)
+                sinceBuild = "263"
+                untilBuild = "263.*"
             }
         }
     }
