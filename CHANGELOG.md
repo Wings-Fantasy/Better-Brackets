@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+## 0.3.2
+### Fixed
+- **Android Studio 等 IDE 兼容性修复 (Compatibility Fix for Android Studio & Other IDEs)**
+  - 修复在 Android Studio 等未自带前端语言支持（Vue、JavaScript、CSS）的 IDE 中可能出现的兼容性报错问题，确保插件在这些环境下也能正常安装并稳定使用。
+
 ## 0.3.1
 ### Changed
 - **插件大幅瘦身与轻量化体验优化 (Significant Size Reduction & Lightweight Optimization)**

@@ -1,5 +1,6 @@
 package com.hxshijie.betterBrackets.support.vue
 
+import com.hxshijie.betterBrackets.core.BetterBracketsFileUtil
 import com.hxshijie.betterBrackets.core.BraceMatch
 import com.hxshijie.betterBrackets.core.BracePairProvider
 import com.hxshijie.betterBrackets.core.highlighter.IndentGuidePassSpec
@@ -25,7 +26,7 @@ class VueBraceSupport : BracePairProvider {
 
     override val languageId: String = "VUE"
 
-    override fun isSupported(file: PsiFile): Boolean = isVueFile(file)
+    override fun isSupported(file: PsiFile): Boolean = BetterBracketsFileUtil.isVueFile(file)
 
     override fun getIndentGuidePassSpec(): IndentGuidePassSpec = VueIndentGuidePass
 
@@ -73,13 +74,6 @@ class VueBraceSupport : BracePairProvider {
     }
 
     companion object {
-
-        fun isVueFile(file: PsiFile): Boolean {
-            return file.javaClass.name == "org.jetbrains.vuejs.lang.html.VueFile" ||
-                    file.name.endsWith(".vue", ignoreCase = true) ||
-                    file.fileType.name.equals("Vue", ignoreCase = true) ||
-                    file.fileType.defaultExtension.equals("vue", ignoreCase = true)
-        }
 
         /**
          * 计算嵌入代码元素所在的父级 XML/HTML 标签所带来的嵌套深度偏移。

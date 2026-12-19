@@ -35,4 +35,14 @@ object BetterBracketsFileUtil {
 
         return true
     }
+
+    /**
+     * 判断文件是否为 Vue 单文件组件（仅依赖平台 PSI 基础属性，避免核心模块反向依赖 Vue/JS/CSS 可选插件）。
+     */
+    fun isVueFile(file: PsiFile): Boolean {
+        return file.javaClass.name == "org.jetbrains.vuejs.lang.html.VueFile" ||
+            file.name.endsWith(".vue", ignoreCase = true) ||
+            file.fileType.name.equals("Vue", ignoreCase = true) ||
+            file.fileType.defaultExtension.equals("vue", ignoreCase = true)
+    }
 }
